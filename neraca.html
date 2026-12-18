@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Laporan Neraca - KKGS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body {
+      background: #f3f4f6;
+      min-height: 100vh;
+      padding-bottom: 40px;
+      color: #1f2937;
+    }
+    .header {
+      background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%);
+      color: #ffffff;
+      padding: 18px 16px 26px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 6px 18px rgba(13, 71, 161, 0.2);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .btn-back {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .header h2 { font-size: 18px; font-weight: 800; }
+    .sub-info { font-size: 12px; opacity: 0.9; }
+    .filter-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      background: rgba(255,255,255,0.15);
+      padding: 8px 12px;
+      border-radius: 12px;
+    }
+    .filter-bar label { font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .filter-bar input[type="date"] {
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0d47a1;
+      outline: none;
+      background: #ffffff;
+    }
+    .container { padding: 16px; margin-top: -14px; }
+
+    .status-banner {
+      background: #1f2937;
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      margin-bottom: 14px;
+    }
+    .status-label { font-size: 10.5px; opacity: 0.8; text-transform: uppercase; font-weight: 700; }
+    .status-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
+    .selisih-val { font-size: 15px; font-weight: 800; font-family: monospace; }
+    .text-green { color: #34d399; }
+    .text-red { color: #f87171; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .sum-box {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+      border-bottom: 4px solid #0d47a1;
+    }
+    .sum-box.red { border-bottom-color: #dc2626; }
+    .sum-box.green { border-bottom-color: #16a34a; }
+    .sum-box.amber { border-bottom-color: #d97706; }
+    .sum-label { font-size: 11px; color: #6b7280; font-weight: 600; margin-bottom: 4px; }
+    .sum-value { font-size: 14px; font-weight: 800; color: #111827; }
+
+    .section-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      margin-bottom: 14px;
+    }
+    .sec-head {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      border-left: 5px solid;
+      letter-spacing: 0.4px;
+    }
+    .head-blue { border-color: #0d6efd; color: #004085; background: #cce5ff; }
+    .head-red { border-color: #dc3545; color: #721c24; background: #f8d7da; }
+    .head-green { border-color: #198754; color: #155724; background: #d4edda; }
+    .head-gray { border-color: #6c757d; color: #383d41; background: #e2e3e5; }
+
+    .row-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 4px;
+      border-bottom: 1px dashed #e5e7eb;
+      font-size: 12.5px;
+      gap: 10px;
+    }
+    .row-item.highlight {
+      background: #fff3cd;
+      border-radius: 6px;
+      padding: 8px 6px;
+      margin-top: 4px;
+      border-bottom: none;
+    }
+    .row-item.total {
+      border-top: 2px solid #374151;
+      border-bottom: none;
+      margin-top: 4px;
+      padding-top: 9px;
+      font-weight: 900;
+      font-size: 13px;
+    }
+    .row-name { color: #374151; font-weight: 600; }
+    .row-val { font-family: monospace; font-weight: 700; color: #111827; white-space: nowrap; }
+    .val-blue { color: #0d6efd; }
+    .val-red { color: #dc3545; }
+    .val-green { color: #198754; }
+    .spacer { height: 10px; }
+
+    .shu-box {
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .shu-box .label { font-size: 12.5px; font-weight: 800; color: #78350f; }
+    .shu-box .val { font-size: 16px; font-weight: 900; color: #78350f; font-family: monospace; }
+
+    .loading, .empty, .error {
+      text-align: center;
+      padding: 24px 16px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .error { color: #dc2626; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-top">
+      <a href="home.html" class="btn-back">← Kembali</a>
+      <div>
+        <h2>Laporan Neraca & SHU</h2>
+        <div class="sub-info" id="subInfo">Posisi keuangan koperasi</div>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <label for="tglFilter">Per Tanggal</label>
+      <input type="date" id="tglFilter" onchange="muatNeraca()">
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="statusBox" class="loading">Memuat laporan neraca dari server...</div>
+
+    <div id="contentArea" style="display:none;">
+      <div class="status-banner">
+        <div>
+          <div class="status-label">Status Keseimbangan Neraca</div>
+          <div class="status-val" id="txtStatusBalance">-</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="status-label">Selisih</div>
+          <div class="selisih-val" id="txtSelisih">Rp 0</div>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="sum-box">
+          <div class="sum-label">Total Aktiva</div>
+          <div class="sum-value val-blue" id="sumAktiva">Rp 0</div>
+        </div>
+        <div class="sum-box red">
+          <div class="sum-label">Total Pasiva</div>
+          <div class="sum-value val-red" id="sumPasiva">Rp 0</div>
+        </div>
+        <div class="sum-box green">
+          <div class="sum-label">Total Pendapatan</div>
+          <div class="sum-value val-green" id="sumPendapatan">Rp 0</div>
+        </div>
+        <div class="sum-box amber">
+          <div class="sum-label">SHU Berjalan</div>
+          <div class="sum-value" id="sumShu">Rp 0</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="sec-head head-blue">I. AKTIVA (HARTA)</div>
+        <div id="listHarta"></div>
+
+        <div style="height:18px;"></div>
+        <div class="sec-head head-red">II. PASIVA (KEWAJIBAN & MODAL)</div>
+        <div id="listPasiva"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="sec-head head-green">A. PENDAPATAN USAHA</div>
+        <div id="listPendapatan"></div>
+
+        <div style="height:18px;"></div>
+        <div class="sec-head head-gray">B. BEBAN & BIAYA</div>
+        <div id="listBiaya"></div>
+
+        <div class="shu-box">
+          <span class="label">SISA HASIL USAHA (A - B)</span>
+          <span class="val" id="boxShu">Rp 0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyQM6PKXwB_AnzKwrn8auqjdWmAsh8Z_PyW_ZL48yrx2i3bx3dcdiAMs1D8dKkZL4V2/exec";
+    const rawUser = localStorage.getItem("kkgs_user");
+    if (!rawUser) window.location.href = "login.html";
+
+    const tglInput = document.getElementById("tglFilter");
+    const today = new Date().toISOString().split("T")[0];
+    tglInput.value = today;
+
+    const fmtRp = (val) => new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      minimumFractionDigits: 0
+    }).format(Math.round(val || 0));
+
+    const fmtDateIndo = (d) => new Date(d).toLocaleDateString("id-ID", {
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    });
+
+    function cleanName(name, cat) {
+      if (!name) return "";
+      let n = String(name).replace(/_/g, " ").toUpperCase();
+      if (cat === "HARTA" && n.includes("PINJAMAN")) {
+        n = n.replace("PINJAMAN", "PIUTANG");
+      }
+      return n;
+    }
+
+    async function muatNeraca() {
+      const tgl = tglInput.value || today;
+      const statusBox = document.getElementById("statusBox");
+      const contentArea = document.getElementById("contentArea");
+
+      document.getElementById("subInfo").textContent = "Posisi per " + fmtDateIndo(tgl);
+      statusBox.className = "loading";
+      statusBox.style.display = "block";
+      statusBox.textContent = "Memuat laporan neraca...";
+      contentArea.style.display = "none";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "neraca",
+            tanggal: tgl
+          })
+        });
+
+        const result = await res.json();
+        const payload = (result && result.data) ? result.data : result;
+
+        if (result.status === "gagal" || (payload && payload.error)) {
+          throw new Error((payload && payload.error) || result.message || "Gagal memuat neraca.");
+        }
+
+        renderNeraca(payload);
+        statusBox.style.display = "none";
+        contentArea.style.display = "block";
+      } catch (err) {
+        statusBox.className = "error";
+        statusBox.textContent = "Gagal: " + err.message;
+      }
+    }
+
+    function renderNeraca(d) {
+      const neraca = d.neraca || [];
+      const pendapatanRaw = d.pendapatan || [];
+      const biaya = d.biaya || [];
+
+      const listHarta = neraca.filter(x => x.kategori === "HARTA");
+      const listKewajiban = neraca.filter(x => x.kategori === "KEWAJIBAN");
+      const listModal = neraca.filter(x => x.kategori === "MODAL" && String(x.nama || "").toLowerCase() !== "shu tahun berjalan");
+
+      // Group pendapatan seperti di versi web
+      const mapPend = {};
+      pendapatanRaw.forEach(p => {
+        const k = String(p.nama || "").toUpperCase().trim();
+        mapPend[k] = (mapPend[k] || 0) + (Number(p.jumlah) || 0);
+      });
+      const pendapatanGrouped = Object.keys(mapPend)
+        .map(k => ({ nama: k, jumlah: mapPend[k] }))
+        .sort((a, b) => b.jumlah - a.jumlah);
+
+      const totalHarta = listHarta.reduce((s, i) => s + (Number(i.jumlah) || 0), 0);
+      const totalKewajiban = listKewajiban.reduce((s, i) => s + (Number(i.jumlah) || 0), 0);
+      const totalModalMurni = listModal.reduce((s, i) => s + (Number(i.jumlah) || 0), 0);
+      const totalPendapatan = pendapatanGrouped.reduce((s, i) => s + (Number(i.jumlah) || 0), 0);
+      const totalBiaya = biaya.reduce((s, i) => s + (Number(i.jumlah) || 0), 0);
+      const shuBerjalan = totalPendapatan - totalBiaya;
+      const totalPasiva = totalKewajiban + totalModalMurni + shuBerjalan;
+      const selisih = totalHarta - totalPasiva;
+      const isBalanced = Math.abs(selisih) < 2;
+
+      // Status Keseimbangan
+      const txtBalance = document.getElementById("txtStatusBalance");
+      const txtSelisih = document.getElementById("txtSelisih");
+      txtBalance.textContent = isBalanced ? "SEIMBANG (BALANCE)" : "TIDAK SEIMBANG";
+      txtBalance.className = "status-val " + (isBalanced ? "text-green" : "text-red");
+      txtSelisih.textContent = fmtRp(selisih);
+      txtSelisih.className = "selisih-val " + (isBalanced ? "text-green" : "text-red");
+
+      // Summary Boxes
+      document.getElementById("sumAktiva").textContent = fmtRp(totalHarta);
+      document.getElementById("sumPasiva").textContent = fmtRp(totalPasiva);
+      document.getElementById("sumPendapatan").textContent = fmtRp(totalPendapatan);
+      document.getElementById("sumShu").textContent = fmtRp(shuBerjalan);
+      document.getElementById("boxShu").textContent = fmtRp(shuBerjalan);
+
+      // Render Aktiva
+      const elHarta = document.getElementById("listHarta");
+      let htmlHarta = listHarta.map(i => `
+        <div class="row-item">
+          <span class="row-name">${cleanName(i.nama, "HARTA")}</span>
+          <span class="row-val">${fmtRp(i.jumlah)}</span>
+        </div>`).join("");
+      htmlHarta += `
+        <div class="row-item total">
+          <span>TOTAL AKTIVA</span>
+          <span class="row-val val-blue">${fmtRp(totalHarta)}</span>
+        </div>`;
+      elHarta.innerHTML = htmlHarta;
+
+      // Render Pasiva
+      const elPasiva = document.getElementById("listPasiva");
+      let htmlPasiva = listKewajiban.map(i => `
+        <div class="row-item">
+          <span class="row-name">${cleanName(i.nama)}</span>
+          <span class="row-val">${fmtRp(i.jumlah)}</span>
+        </div>`).join("");
+      if (listKewajiban.length > 0) htmlPasiva += `<div class="spacer"></div>`;
+      htmlPasiva += listModal.map(i => `
+        <div class="row-item">
+          <span class="row-name">${cleanName(i.nama)}</span>
+          <span class="row-val">${fmtRp(i.jumlah)}</span>
+        </div>`).join("");
+      htmlPasiva += `
+        <div class="row-item highlight">
+          <span class="row-name"><b>SHU Tahun Berjalan</b></span>
+          <span class="row-val">${fmtRp(shuBerjalan)}</span>
+        </div>
+        <div class="row-item total">
+          <span>TOTAL PASIVA</span>
+          <span class="row-val val-red">${fmtRp(totalPasiva)}</span>
+        </div>`;
+      elPasiva.innerHTML = htmlPasiva;
+
+      // Render Pendapatan
+      const elPend = document.getElementById("listPendapatan");
+      let htmlPend = pendapatanGrouped.map(i => `
+        <div class="row-item">
+          <span class="row-name">${i.nama}</span>
+          <span class="row-val">${fmtRp(i.jumlah)}</span>
+        </div>`).join("");
+      htmlPend += `
+        <div class="row-item total">
+          <span>TOTAL PENDAPATAN</span>
+          <span class="row-val val-green">${fmtRp(totalPendapatan)}</span>
+        </div>`;
+      elPend.innerHTML = htmlPend;
+
+      // Render Biaya
+      const elBiaya = document.getElementById("listBiaya");
+      let htmlBiaya = biaya.map(i => `
+        <div class="row-item">
+          <span class="row-name">${cleanName(i.nama)}</span>
+          <span class="row-val val-red">${fmtRp(i.jumlah)}</span>
+        </div>`).join("");
+      htmlBiaya += `
+        <div class="row-item total">
+          <span>TOTAL BIAYA</span>
+          <span class="row-val val-red">(${fmtRp(totalBiaya)})</span>
+        </div>`;
+      elBiaya.innerHTML = htmlBiaya;
+    }
+
+    muatNeraca();
+  </script>
+
+</body>
+</html>
