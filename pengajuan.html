@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pengajuan Pinjaman - KKGS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body {
+      background: #f3f4f6;
+      min-height: 100vh;
+      color: #1f2937;
+    }
+    .header {
+      background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%);
+      color: #ffffff;
+      padding: 18px 16px 28px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 6px 18px rgba(13, 71, 161, 0.2);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-back {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .header h2 { font-size: 18px; font-weight: 800; }
+    .container { padding: 16px; margin-top: -16px; }
+    .card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+      text-align: center;
+    }
+    .icon-wrap {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: #e0ecff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+    .card h3 {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0d47a1;
+      margin-bottom: 8px;
+    }
+    .card p {
+      font-size: 13px;
+      color: #4b5563;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .info-box {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 12.5px;
+      color: #713f12;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .btn-open {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%);
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(13, 71, 161, 0.25);
+    }
+    .btn-open:active { transform: scale(0.98); }
+    .note {
+      margin-top: 12px;
+      font-size: 11.5px;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-top">
+      <a href="home.html" class="btn-back">← Kembali</a>
+      <h2>Pengajuan Pinjaman</h2>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <div class="icon-wrap">📝</div>
+      <h3>Formulir Pengajuan Online</h3>
+      <p>Untuk sementara, pengajuan pinjaman dilakukan melalui Google Form resmi Koperasi KKGS.</p>
+
+      <div class="info-box">
+        <strong>Sebelum mengisi formulir:</strong><br>
+        • Pastikan <b>No. Anggota</b> Anda sesuai (tertera di halaman Profil Saya).<br>
+        • Pastikan data No. HP / WhatsApp aktif untuk konfirmasi pengurus.
+      </div>
+
+      <a href="https://forms.gle/TbzkKp4VUjRYMcd79" target="_blank" rel="noopener noreferrer" class="btn-open">
+        Buka Formulir Pengajuan ↗
+      </a>
+
+      <div class="note">Formulir akan terbuka di halaman/browser baru.</div>
+    </div>
+  </div>
+
+  <script>
+    if (!localStorage.getItem("kkgs_user")) {
+      window.location.href = "login.html";
+    }
+  </script>
+
+</body>
+</html>
