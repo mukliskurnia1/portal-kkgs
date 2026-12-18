@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cek Saldo - KKGS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body {
+      background: #f3f4f6;
+      min-height: 100vh;
+      padding-bottom: 40px;
+      color: #1f2937;
+    }
+    .header {
+      background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%);
+      color: #ffffff;
+      padding: 18px 16px 26px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 6px 18px rgba(13, 71, 161, 0.2);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .btn-back {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .header h2 { font-size: 18px; font-weight: 800; }
+    .user-info { font-size: 12px; opacity: 0.9; }
+    .filter-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      background: rgba(255,255,255,0.15);
+      padding: 8px 12px;
+      border-radius: 12px;
+    }
+    .filter-bar label { font-size: 12px; font-weight: 600; }
+    .filter-bar select {
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0d47a1;
+      outline: none;
+    }
+    .container { padding: 16px; margin-top: -14px; }
+    .summary-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      margin-bottom: 14px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .sum-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+    }
+    .sum-box.green { background: #ecfdf5; border-color: #a7f3d0; }
+    .sum-box.red { background: #fef2f2; border-color: #fecaca; }
+    .sum-label { font-size: 11px; color: #6b7280; font-weight: 600; margin-bottom: 4px; }
+    .sum-value { font-size: 15px; font-weight: 800; color: #111827; }
+    .sum-box.green .sum-value { color: #047857; }
+    .sum-box.red .sum-value { color: #b91c1c; }
+
+    .section-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0d47a1;
+      margin-bottom: 12px;
+      border-bottom: 1.5px solid #e5e7eb;
+      padding-bottom: 6px;
+    }
+    .row-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px dashed #e5e7eb;
+      font-size: 13px;
+    }
+    .row-item:last-child { border-bottom: none; }
+    .row-name { font-weight: 600; color: #374151; }
+    .row-val { font-weight: 700; color: #111827; }
+
+    .loan-box {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #f9fafb;
+    }
+    .loan-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .loan-name { font-size: 13px; font-weight: 800; color: #1f2937; }
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 20px;
+      color: #fff;
+      background: #10b981;
+    }
+    .badge.warn { background: #f59e0b; }
+    .badge.danger { background: #ef4444; }
+    .loan-detail { font-size: 12px; color: #4b5563; line-height: 1.6; }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 520px;
+    }
+    th, td {
+      padding: 7px 6px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: right;
+    }
+    th:first-child, td:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: #ffffff;
+      font-weight: 600;
+    }
+    th {
+      background: #e3f2fd;
+      color: #0d47a1;
+      font-weight: 700;
+    }
+    .loading, .empty, .error {
+      text-align: center;
+      padding: 20px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .error { color: #dc2626; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-top">
+      <a href="home.html" class="btn-back">← Kembali</a>
+      <div>
+        <h2>Saldo & Riwayat</h2>
+        <div class="user-info" id="userInfo">Memuat...</div>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <label for="tahunSelect">Tahun Riwayat</label>
+      <select id="tahunSelect" onchange="muatSaldo()"></select>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="statusBox" class="loading">Memuat data saldo dari server...</div>
+
+    <div id="contentArea" style="display:none;">
+      <div class="summary-card">
+        <div class="summary-grid">
+          <div class="sum-box green">
+            <div class="sum-label">Total Simpanan</div>
+            <div class="sum-value" id="totSimpanan">Rp 0</div>
+          </div>
+          <div class="sum-box red">
+            <div class="sum-label">Total Sisa Pinjaman</div>
+            <div class="sum-value" id="totPinjaman">Rp 0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">💰 Rincian Simpanan</div>
+        <div id="listSimpanan"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">📌 Pinjaman Aktif</div>
+        <div id="listPinjaman"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">📅 Riwayat Setoran Bulanan (<span id="lblTahun"></span>)</div>
+        <div class="table-wrap" id="wrapHistory"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyQM6PKXwB_AnzKwrn8auqjdWmAsh8Z_PyW_ZL48yrx2i3bx3dcdiAMs1D8dKkZL4V2/exec";
+    const rawUser = localStorage.getItem("kkgs_user");
+    if (!rawUser) window.location.href = "login.html";
+
+    const user = JSON.parse(rawUser || "{}");
+    document.getElementById("userInfo").textContent = (user.nama_anggota || "-") + " (" + (user.no_anggota || "-") + ")";
+
+    // Isi dropdown tahun (tahun sekarang s.d. 3 tahun ke belakang)
+    const tahunSel = document.getElementById("tahunSelect");
+    const thnSekarang = new Date().getFullYear();
+    for (let y = thnSekarang; y >= thnSekarang - 3; y--) {
+      const opt = document.createElement("option");
+      opt.value = y;
+      opt.textContent = y;
+      tahunSel.appendChild(opt);
+    }
+
+    const fmtRp = (num) => "Rp " + new Intl.NumberFormat("id-ID").format(Math.round(num || 0));
+    const fmtNum = (num) => num ? new Intl.NumberFormat("id-ID").format(Math.round(num)) : "-";
+
+    async function muatSaldo() {
+      const tahun = Number(tahunSel.value);
+      const statusBox = document.getElementById("statusBox");
+      const contentArea = document.getElementById("contentArea");
+
+      document.getElementById("lblTahun").textContent = tahun;
+      statusBox.className = "loading";
+      statusBox.style.display = "block";
+      statusBox.textContent = "Memuat data saldo tahun " + tahun + "...";
+      contentArea.style.display = "none";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "cek_saldo",
+            no_anggota: user.no_anggota,
+            tahun: tahun
+          })
+        });
+
+        const result = await res.json();
+        if (result.status !== "sukses" || !result.data || result.data.error) {
+          throw new Error((result.data && result.data.error) || result.message || "Gagal memuat data.");
+        }
+
+        renderSaldo(result.data);
+        statusBox.style.display = "none";
+        contentArea.style.display = "block";
+      } catch (err) {
+        statusBox.className = "error";
+        statusBox.textContent = "Gagal: " + err.message;
+      }
+    }
+
+    function renderSaldo(d) {
+      // 1. Rincian Simpanan
+      const listSimpEl = document.getElementById("listSimpanan");
+      let totalSimp = 0;
+      if (d.simpanan && d.simpanan.length > 0) {
+        listSimpEl.innerHTML = d.simpanan.map(s => {
+          totalSimp += Number(s.saldo) || 0;
+          return `<div class="row-item"><span class="row-name">${s.akun}</span><span class="row-val">${fmtRp(s.saldo)}</span></div>`;
+        }).join("");
+      } else {
+        listSimpEl.innerHTML = `<div class="empty">Belum ada data simpanan.</div>`;
+      }
+      document.getElementById("totSimpanan").textContent = fmtRp(totalSimp);
+
+      // 2. Pinjaman Aktif
+      const listPinjEl = document.getElementById("listPinjaman");
+      let totalPinj = 0;
+      if (d.loans && d.loans.length > 0) {
+        listPinjEl.innerHTML = d.loans.map(l => {
+          totalPinj += Number(l.saldo) > 0 ? Number(l.saldo) : 0;
+          let badgeClass = "";
+          if (l.status === "KURANG LANCAR") badgeClass = "warn";
+          else if (l.status === "MACET" || l.status === "BELUM PERNAH BAYAR") badgeClass = "danger";
+
+          return `
+            <div class="loan-box">
+              <div class="loan-header">
+                <span class="loan-name">${l.akun}</span>
+                <span class="badge ${badgeClass}">${l.status}</span>
+              </div>
+              <div class="loan-detail">
+                Sisa Pokok: <b>${fmtRp(l.saldo)}</b><br>
+                Angsuran/bln: Pokok ${fmtRp(l.pokok_bln)} | Jasa ${fmtRp(l.jasa_bln)}<br>
+                Sisa Tenor: <b>${l.sisa_bulan || 0} bulan</b> | Bayar Terakhir: ${l.last_pay}
+                ${l.jatuh_tempo && l.jatuh_tempo !== "-" ? `<br>Jatuh Tempo: ${l.jatuh_tempo}` : ""}
+              </div>
+            </div>`;
+        }).join("");
+      } else {
+        listPinjEl.innerHTML = `<div class="empty">Tidak ada pinjaman aktif.</div>`;
+      }
+      document.getElementById("totPinjaman").textContent = fmtRp(totalPinj);
+
+      // 3. Riwayat Setoran Bulanan
+      const wrapHistory = document.getElementById("wrapHistory");
+      const bulanLabels = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Ags","Sep","Okt","Nov","Des"];
+      if (d.history && d.history.length > 0) {
+        let html = `<table><thead><tr><th>Akun</th>`;
+        bulanLabels.forEach(b => html += `<th>${b}</th>`);
+        html += `<th>Total</th></tr></thead><tbody>`;
+
+        d.history.forEach(h => {
+          html += `<tr><td>${h.akun}</td>`;
+          h.data.forEach(val => html += `<td>${fmtNum(val)}</td>`);
+          html += `<td><b>${fmtNum(h.total)}</b></td></tr>`;
+        });
+        html += `</tbody></table>`;
+        wrapHistory.innerHTML = html;
+      } else {
+        wrapHistory.innerHTML = `<div class="empty">Belum ada riwayat setoran di tahun ini.</div>`;
+      }
+    }
+
+    muatSaldo();
+  </script>
+
+</body>
+</html>
