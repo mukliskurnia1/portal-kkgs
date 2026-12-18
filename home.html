@@ -27,6 +27,7 @@
       flex-direction: column;
       justify-content: center;
       min-height: 130px;
+      user-select: none;
     }
     .slide-1 { background: linear-gradient(135deg, #0d6efd, #0a58ca); }
     .slide-2 { background: linear-gradient(135deg, #0f766e, #115e59); }
@@ -56,7 +57,7 @@
     /* JUDUL MENU */
     .section-title { font-size: 15px; font-weight: 700; margin: 10px 0 12px; color: #1e293b; }
 
-    /* GRID 4 MENU */
+    /* GRID 4 MENU UTAMA (2x2) */
     .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .menu-card {
       background: #fff;
@@ -84,13 +85,33 @@
       justify-content: center;
       font-size: 22px;
     }
+    .icon-saldo { background: #ede9fe; color: #7c3aed; }
     .icon-neraca { background: #e0f2fe; color: #0284c7; }
     .icon-profil { background: #dcfce7; color: #16a34a; }
     .icon-pengajuan { background: #fef3c7; color: #d97706; }
-    .icon-logout { background: #fee2e2; color: #dc2626; }
 
     .menu-label { font-size: 14px; font-weight: 600; }
-    .menu-card.logout .menu-label { color: #dc2626; }
+
+    /* TOMBOL LOGOUT DI BAWAH */
+    .logout-btn {
+      margin-top: 20px;
+      width: 100%;
+      padding: 13px;
+      background: #fee2e2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .logout-btn:hover { background: #fecaca; }
+    .logout-btn:active { transform: scale(0.98); }
   </style>
 </head>
 <body>
@@ -108,7 +129,7 @@
         <!-- Banner 1 -->
         <div class="slide slide-1">
           <h3>Selamat Datang di KKGS</h3>
-          <p>Akses informasi neraca, profil anggota, dan pengajuan pinjaman dengan mudah.</p>
+          <p>Akses cek saldo, neraca, profil anggota, dan pengajuan pinjaman dengan mudah.</p>
         </div>
         <!-- Banner 2 -->
         <div class="slide slide-2">
@@ -132,30 +153,35 @@
     <!-- MENU UTAMA -->
     <div class="section-title">Menu Utama</div>
     <div class="menu-grid">
-      <!-- 1. NERACA -->
+      <!-- 1. CEK SALDO -->
+      <a href="saldo.html" class="menu-card">
+        <div class="menu-icon icon-saldo">💰</div>
+        <div class="menu-label">Cek Saldo</div>
+      </a>
+
+      <!-- 2. NERACA -->
       <a href="neraca.html" class="menu-card">
         <div class="menu-icon icon-neraca">📊</div>
         <div class="menu-label">Neraca</div>
       </a>
 
-      <!-- 2. PROFIL -->
+      <!-- 3. PROFIL -->
       <a href="profil.html" class="menu-card">
         <div class="menu-icon icon-profil">👤</div>
         <div class="menu-label">Profil</div>
       </a>
 
-      <!-- 3. PENGAJUAN -->
+      <!-- 4. PENGAJUAN -->
       <a href="pengajuan.html" class="menu-card">
         <div class="menu-icon icon-pengajuan">📝</div>
         <div class="menu-label">Pengajuan</div>
       </a>
-
-      <!-- 4. LOGOUT -->
-      <div class="menu-card logout" onclick="handleLogout()">
-        <div class="menu-icon icon-logout">🚪</div>
-        <div class="menu-label">Logout</div>
-      </div>
     </div>
+
+    <!-- TOMBOL LOGOUT DI BAWAH -->
+    <button type="button" class="logout-btn" onclick="handleLogout()">
+      🚪 Logout
+    </button>
   </div>
 
   <script>
