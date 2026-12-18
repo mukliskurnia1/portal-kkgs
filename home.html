@@ -3,131 +3,188 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Beranda Koperasi</title>
+  <title>Beranda - Koperasi KKGS</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { margin: 0; padding: 16px; background: #f4f6f9; color: #333; }
+    body { margin: 0; padding: 16px; background: #f4f6f9; color: #1e293b; }
 
-    /* BANNER */
-    .banner {
-      background: linear-gradient(135deg, #0d6efd, #0a58ca);
+    /* WRAPPER AGAR RAPI DI HP & DESKTOP */
+    .container { max-width: 600px; margin: 0 auto; }
+
+    /* HEADER */
+    .header { margin-bottom: 14px; }
+    .header h2 { margin: 0; font-size: 20px; color: #0f172a; }
+    .header p { margin: 2px 0 0; font-size: 13px; color: #64748b; }
+
+    /* 3 BANNER SLIDER */
+    .slider-wrap { position: relative; overflow: hidden; border-radius: 16px; box-shadow: 0 4px 12px rgba(13, 110, 253, 0.18); margin-bottom: 18px; }
+    .slider { display: flex; transition: transform 0.45s ease; }
+    .slide {
+      min-width: 100%;
+      padding: 24px 20px;
       color: #fff;
-      padding: 20px;
-      border-radius: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 4px 12px rgba(13, 110, 253, 0.2);
-    }
-    .banner h2 { margin: 0 0 6px; font-size: 20px; }
-    .banner p { margin: 0; font-size: 13px; opacity: 0.9; }
-
-    /* JUDUL BAGIAN */
-    .section-title { font-size: 15px; font-weight: 700; margin: 16px 0 10px; color: #1e293b; }
-
-    /* GRID KARTU UTAMA */
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .card {
-      background: #fff;
-      padding: 14px;
-      border-radius: 12px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-    }
-    .card .label { font-size: 11px; color: #64748b; margin-bottom: 4px; }
-    .card .value { font-size: 16px; font-weight: 700; color: #0f172a; }
-
-    /* RASIO KESEHATAN */
-    .rasio-box {
       display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 10px;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 130px;
     }
-    .rasio-item {
-      flex: 1;
+    .slide-1 { background: linear-gradient(135deg, #0d6efd, #0a58ca); }
+    .slide-2 { background: linear-gradient(135deg, #0f766e, #115e59); }
+    .slide-3 { background: linear-gradient(135deg, #4338ca, #312e81); }
+    .slide h3 { margin: 0 0 6px; font-size: 18px; }
+    .slide p { margin: 0; font-size: 13px; opacity: 0.92; line-height: 1.4; }
+
+    /* INDIKATOR TITIK BANNER */
+    .dots {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .dot.active { width: 20px; border-radius: 4px; background: #fff; }
+
+    /* JUDUL MENU */
+    .section-title { font-size: 15px; font-weight: 700; margin: 10px 0 12px; color: #1e293b; }
+
+    /* GRID 4 MENU */
+    .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .menu-card {
       background: #fff;
-      padding: 10px 8px;
-      border-radius: 10px;
+      border-radius: 14px;
+      padding: 20px 14px;
       text-align: center;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      text-decoration: none;
+      color: #1e293b;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e2e8f0;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
     }
-    .rasio-item .label { font-size: 10px; color: #64748b; }
-    .rasio-item .value { font-size: 14px; font-weight: 700; color: #0d6efd; margin-top: 2px; }
+    .menu-card:active { transform: scale(0.97); }
+    .menu-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .icon-neraca { background: #e0f2fe; color: #0284c7; }
+    .icon-profil { background: #dcfce7; color: #16a34a; }
+    .icon-pengajuan { background: #fef3c7; color: #d97706; }
+    .icon-logout { background: #fee2e2; color: #dc2626; }
+
+    .menu-label { font-size: 14px; font-weight: 600; }
+    .menu-card.logout .menu-label { color: #dc2626; }
   </style>
 </head>
 <body>
 
-  <!-- BANNER (TETAP) -->
-  <div class="banner">
-    <h2>Selamat Datang!</h2>
-    <p>Transparansi & Ringkasan Kinerja Koperasi</p>
-  </div>
+  <div class="container">
+    <!-- HEADER -->
+    <div class="header">
+      <h2>Koperasi KKGS</h2>
+      <p>Portal Layanan Anggota</p>
+    </div>
 
-  <!-- RINGKASAN PERFORMA PENTING -->
-  <div class="section-title">Ringkasan Performa Koperasi</div>
-  <div class="grid-2">
-    <div class="card">
-      <div class="label">Total Aset</div>
-      <div class="value" id="totalAset">Memuat...</div>
-    </div>
-    <div class="card">
-      <div class="label">SHU Berjalan</div>
-      <div class="value" id="shuBerjalan">Memuat...</div>
-    </div>
-    <div class="card">
-      <div class="label">Anggota Aktif</div>
-      <div class="value" id="anggotaAktif">Memuat...</div>
-    </div>
-    <div class="card">
-      <div class="label">Kas & Bank</div>
-      <div class="value" id="kasBank">Memuat...</div>
-    </div>
-  </div>
+    <!-- 3 BANNER SLIDER -->
+    <div class="slider-wrap">
+      <div class="slider" id="bannerSlider">
+        <!-- Banner 1 -->
+        <div class="slide slide-1">
+          <h3>Selamat Datang di KKGS</h3>
+          <p>Akses informasi neraca, profil anggota, dan pengajuan pinjaman dengan mudah.</p>
+        </div>
+        <!-- Banner 2 -->
+        <div class="slide slide-2">
+          <h3>Transparansi Keuangan</h3>
+          <p>Pantau laporan neraca dan perkembangan koperasi secara terbuka kapan saja.</p>
+        </div>
+        <!-- Banner 3 -->
+        <div class="slide slide-3">
+          <h3>Pengajuan Lebih Cepat</h3>
+          <p>Ajukan kebutuhan Anda langsung melalui menu Pengajuan tanpa ribet.</p>
+        </div>
+      </div>
 
-  <!-- 3 RASIO KESEHATAN -->
-  <div class="section-title">Rasio Kesehatan</div>
-  <div class="rasio-box">
-    <div class="rasio-item">
-      <div class="label">Likuiditas</div>
-      <div class="value" id="rasioLikuiditas">-</div>
+      <div class="dots" id="sliderDots">
+        <span class="dot active" onclick="goSlide(0)"></span>
+        <span class="dot" onclick="goSlide(1)"></span>
+        <span class="dot" onclick="goSlide(2)"></span>
+      </div>
     </div>
-    <div class="rasio-item">
-      <div class="label">Solvabilitas</div>
-      <div class="value" id="rasioSolvabilitas">-</div>
-    </div>
-    <div class="rasio-item">
-      <div class="label">Rentabilitas</div>
-      <div class="value" id="rasioRentabilitas">-</div>
+
+    <!-- MENU UTAMA -->
+    <div class="section-title">Menu Utama</div>
+    <div class="menu-grid">
+      <!-- 1. NERACA -->
+      <a href="neraca.html" class="menu-card">
+        <div class="menu-icon icon-neraca">📊</div>
+        <div class="menu-label">Neraca</div>
+      </a>
+
+      <!-- 2. PROFIL -->
+      <a href="profil.html" class="menu-card">
+        <div class="menu-icon icon-profil">👤</div>
+        <div class="menu-label">Profil</div>
+      </a>
+
+      <!-- 3. PENGAJUAN -->
+      <a href="pengajuan.html" class="menu-card">
+        <div class="menu-icon icon-pengajuan">📝</div>
+        <div class="menu-label">Pengajuan</div>
+      </a>
+
+      <!-- 4. LOGOUT -->
+      <div class="menu-card logout" onclick="handleLogout()">
+        <div class="menu-icon icon-logout">🚪</div>
+        <div class="menu-label">Logout</div>
+      </div>
     </div>
   </div>
 
   <script>
-    const API_URL = 'GANTI_DENGAN_URL_APPS_SCRIPT_ANDA';
+    // === LOGIKA 3 BANNER SLIDER ===
+    let currentSlide = 0;
+    const totalSlides = 3;
+    const slider = document.getElementById('bannerSlider');
+    const dots = document.querySelectorAll('.dot');
 
-    function formatRupiah(angka) {
-      const n = Number(angka) || 0;
-      return 'Rp ' + n.toLocaleString('id-ID');
+    function goSlide(index) {
+      currentSlide = index;
+      slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+      dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
     }
 
-    async function loadRingkasan() {
-      try {
-        const res = await fetch(API_URL + '?action=dashboard_stats');
-        const data = await res.json();
+    // Geser otomatis setiap 4 detik
+    setInterval(() => {
+      goSlide((currentSlide + 1) % totalSlides);
+    }, 4000);
 
-        // Sesuaikan nama properti di bawah dengan return dari getDashboardStats() Anda
-        document.getElementById('totalAset').textContent = formatRupiah(data.totalAset || data.total_aset || 0);
-        document.getElementById('shuBerjalan').textContent = formatRupiah(data.shuBerjalan || data.shu || 0);
-        document.getElementById('anggotaAktif').textContent = (data.anggotaAktif || data.totalAnggota || 0) + ' Orang';
-        document.getElementById('kasBank').textContent = formatRupiah(data.kasBank || data.kas || 0);
-
-        document.getElementById('rasioLikuiditas').textContent = (data.likuiditas || 0) + '%';
-        document.getElementById('rasioSolvabilitas').textContent = (data.solvabilitas || 0) + '%';
-        document.getElementById('rasioRentabilitas').textContent = (data.rentabilitas || 0) + '%';
-      } catch (err) {
-        console.error('Gagal memuat data:', err);
-        document.getElementById('totalAset').textContent = 'Gagal';
+    // === LOGIKA LOGOUT ===
+    function handleLogout() {
+      if (confirm('Yakin ingin keluar dari akun?')) {
+        localStorage.clear();
+        sessionStorage.clear();
+        window.location.href = 'index.html';
       }
     }
-
-    loadRingkasan();
   </script>
+
 </body>
 </html>
