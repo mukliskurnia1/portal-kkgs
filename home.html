@@ -2,501 +2,132 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Beranda - Portal KKGS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beranda Koperasi</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    body {
-      background: #f3f4f6;
-      min-height: 100vh;
-      color: #1f2937;
-      padding-bottom: 32px;
-    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; padding: 16px; background: #f4f6f9; color: #333; }
 
-    /* HEADER */
-    .header {
-      background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%);
-      color: #ffffff;
-      padding: 20px 18px 34px;
-      border-bottom-left-radius: 24px;
-      border-bottom-right-radius: 24px;
-      box-shadow: 0 6px 18px rgba(13, 71, 161, 0.22);
+    /* BANNER */
+    .banner {
+      background: linear-gradient(135deg, #0d6efd, #0a58ca);
+      color: #fff;
+      padding: 20px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(13, 110, 253, 0.2);
     }
-    .header-top {
+    .banner h2 { margin: 0 0 6px; font-size: 20px; }
+    .banner p { margin: 0; font-size: 13px; opacity: 0.9; }
+
+    /* JUDUL BAGIAN */
+    .section-title { font-size: 15px; font-weight: 700; margin: 16px 0 10px; color: #1e293b; }
+
+    /* GRID KARTU UTAMA */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card {
+      background: #fff;
+      padding: 14px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .card .label { font-size: 11px; color: #64748b; margin-bottom: 4px; }
+    .card .value { font-size: 16px; font-weight: 700; color: #0f172a; }
+
+    /* RASIO KESEHATAN */
+    .rasio-box {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-    }
-    .greeting {
-      font-size: 12.5px;
-      opacity: 0.9;
-    }
-    .user-name {
-      font-size: 18px;
-      font-weight: 800;
-      margin-top: 2px;
-    }
-    .user-badge {
-      background: rgba(255,255,255,0.2);
-      padding: 5px 10px;
-      border-radius: 99px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    /* CONTAINER */
-    .container {
-      padding: 0 16px;
-      margin-top: -18px;
-    }
-
-    /* BANNER SLIDER */
-    .banner-wrapper {
-      position: relative;
-      width: 100%;
-      overflow: hidden;
-      border-radius: 16px;
-      margin-bottom: 18px;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.08);
-      background: #e5e7eb;
-      aspect-ratio: 16 / 7;
-    }
-    .banner-track {
-      display: flex;
-      height: 100%;
-      transition: transform 0.5s ease-in-out;
-      touch-action: pan-y;
-    }
-    .banner-slide {
-      min-width: 100%;
-      height: 100%;
-      display: block;
-    }
-    .banner-slide img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .banner-dots {
-      position: absolute;
-      bottom: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 6px;
-    }
-    .banner-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.55);
-      transition: all 0.3s ease;
-      cursor: pointer;
-    }
-    .banner-dot.active {
-      width: 18px;
-      border-radius: 99px;
-      background: #ffffff;
-    }
-
-    /* SECTION TITLE */
-    .section-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: #4b5563;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .section-title span.tag {
-      font-size: 10px;
-      font-weight: 700;
-      color: #0d47a1;
-      background: #dbeafe;
-      padding: 2px 8px;
-      border-radius: 99px;
-      text-transform: none;
-    }
-
-    /* MENU GRID */
-    .menu-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-    .menu-card {
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 16px 14px;
-      text-decoration: none;
-      color: #1f2937;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
-      transition: transform 0.15s ease;
-    }
-    .menu-card:active {
-      transform: scale(0.97);
-    }
-    .menu-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-    }
-    .bg-blue { background: #dbeafe; }
-    .bg-green { background: #dcfce7; }
-    .bg-amber { background: #fef3c7; }
-    .bg-purple { background: #f3e8ff; }
-
-    .menu-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: #111827;
-    }
-    .menu-desc {
-      font-size: 11px;
-      color: #6b7280;
-      margin-top: -6px;
-    }
-
-    /* PERFORMA KOPERASI (DASHBOARD RINGKAS) */
-    .perf-card {
-      background: #ffffff;
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.05);
-      margin-bottom: 20px;
-    }
-    .perf-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 8px;
-    }
-    .perf-item {
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-    .perf-label {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #6b7280;
-      text-transform: uppercase;
-    }
-    .perf-val {
-      font-size: 15px;
-      font-weight: 800;
-      color: #0d47a1;
-      margin-top: 3px;
-    }
-    .perf-val.green { color: #15803d; }
-    .perf-val.red { color: #b91c1c; }
-    .perf-val.amber { color: #b45309; }
-    .perf-sub {
-      font-size: 10px;
-      color: #9ca3af;
-      margin-top: 2px;
-    }
-
-    .ratio-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed #e5e7eb;
     }
-    .ratio-pill {
-      background: #f8fafc;
+    .rasio-item {
+      flex: 1;
+      background: #fff;
+      padding: 10px 8px;
       border-radius: 10px;
-      padding: 8px 6px;
       text-align: center;
-      border-bottom: 3px solid #cbd5e1;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
     }
-    .ratio-pill.good { border-bottom-color: #16a34a; }
-    .ratio-pill.warn { border-bottom-color: #f59e0b; }
-    .ratio-pill.bad  { border-bottom-color: #dc2626; }
-    .ratio-pill .r-name {
-      font-size: 9.5px;
-      font-weight: 700;
-      color: #64748b;
-    }
-    .ratio-pill .r-val {
-      font-size: 13px;
-      font-weight: 800;
-      color: #0f172a;
-      margin-top: 2px;
-    }
-
-    .btn-logout {
-      width: 100%;
-      padding: 13px;
-      background: #fee2e2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-logout:active {
-      background: #fecaca;
-    }
+    .rasio-item .label { font-size: 10px; color: #64748b; }
+    .rasio-item .value { font-size: 14px; font-weight: 700; color: #0d6efd; margin-top: 2px; }
   </style>
 </head>
 <body>
 
-  <!-- HEADER -->
-  <div class="header">
-    <div class="header-top">
-      <div>
-        <div class="greeting">Selamat datang,</div>
-        <div class="user-name" id="userName">Anggota KKGS</div>
-      </div>
-      <div class="user-badge" id="userNo">-</div>
+  <!-- BANNER (TETAP) -->
+  <div class="banner">
+    <h2>Selamat Datang!</h2>
+    <p>Transparansi & Ringkasan Kinerja Koperasi</p>
+  </div>
+
+  <!-- RINGKASAN PERFORMA PENTING -->
+  <div class="section-title">Ringkasan Performa Koperasi</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="label">Total Aset</div>
+      <div class="value" id="totalAset">Memuat...</div>
+    </div>
+    <div class="card">
+      <div class="label">SHU Berjalan</div>
+      <div class="value" id="shuBerjalan">Memuat...</div>
+    </div>
+    <div class="card">
+      <div class="label">Anggota Aktif</div>
+      <div class="value" id="anggotaAktif">Memuat...</div>
+    </div>
+    <div class="card">
+      <div class="label">Kas & Bank</div>
+      <div class="value" id="kasBank">Memuat...</div>
     </div>
   </div>
 
-  <div class="container">
-
-    <!-- BANNER SLIDER -->
-    <div class="banner-wrapper" id="bannerSlider">
-      <div class="banner-track" id="bannerTrack">
-        <a href="pengajuan.html" class="banner-slide">
-          <img src="banner/banner1.jpg" alt="Promo Pinjaman Akhir Tahun">
-        </a>
-        <a href="neraca.html" class="banner-slide">
-          <img src="banner/banner2.jpg" alt="Informasi Laporan Koperasi">
-        </a>
-        <a href="#" class="banner-slide">
-          <img src="banner/banner3.jpg" alt="Informasi Acara Koperasi">
-        </a>
-      </div>
-      <div class="banner-dots" id="bannerDots"></div>
+  <!-- 3 RASIO KESEHATAN -->
+  <div class="section-title">Rasio Kesehatan</div>
+  <div class="rasio-box">
+    <div class="rasio-item">
+      <div class="label">Likuiditas</div>
+      <div class="value" id="rasioLikuiditas">-</div>
     </div>
-
-    <!-- MENU UTAMA -->
-    <div class="section-title">
-      <span>Menu Utama</span>
+    <div class="rasio-item">
+      <div class="label">Solvabilitas</div>
+      <div class="value" id="rasioSolvabilitas">-</div>
     </div>
-    <div class="menu-grid">
-      <a href="saldo.html" class="menu-card">
-        <div class="menu-icon bg-blue">💰</div>
-        <div class="menu-title">Cek Saldo</div>
-        <div class="menu-desc">Simpanan & Pinjaman</div>
-      </a>
-
-      <a href="neraca.html" class="menu-card">
-        <div class="menu-icon bg-green">📊</div>
-        <div class="menu-title">Laporan Neraca</div>
-        <div class="menu-desc">Keuangan Koperasi</div>
-      </a>
-
-      <a href="pengajuan.html" class="menu-card">
-        <div class="menu-icon bg-amber">📝</div>
-        <div class="menu-title">Pengajuan</div>
-        <div class="menu-desc">Pinjaman Online</div>
-      </a>
-
-      <a href="profil.html" class="menu-card">
-        <div class="menu-icon bg-purple">👤</div>
-        <div class="menu-title">Profil Saya</div>
-        <div class="menu-desc">Update Data Diri</div>
-      </a>
+    <div class="rasio-item">
+      <div class="label">Rentabilitas</div>
+      <div class="value" id="rasioRentabilitas">-</div>
     </div>
-
-    <!-- PERFORMA KOPERASI (DASHBOARD RINGKAS) -->
-    <div class="section-title">
-      <span>Performa Koperasi</span>
-      <span class="tag" id="perfStatus">Tahun Berjalan</span>
-    </div>
-    <div class="perf-card">
-      <div class="perf-grid">
-        <div class="perf-item">
-          <div class="perf-label">Total Aset</div>
-          <div class="perf-val" id="valAset">-</div>
-          <div class="perf-sub">Modal Sendiri + Luar</div>
-        </div>
-        <div class="perf-item">
-          <div class="perf-label">SHU Berjalan</div>
-          <div class="perf-val green" id="valShu">-</div>
-          <div class="perf-sub">Laba bersih tahun ini</div>
-        </div>
-        <div class="perf-item">
-          <div class="perf-label">Anggota Aktif</div>
-          <div class="perf-val amber" id="valAnggota">-</div>
-          <div class="perf-sub">Termasuk anggota baru</div>
-        </div>
-        <div class="perf-item">
-          <div class="perf-label">Kas & Bank</div>
-          <div class="perf-val" id="valKasBank">-</div>
-          <div class="perf-sub">Dana likuid tersedia</div>
-        </div>
-      </div>
-
-      <div class="ratio-row">
-        <div class="ratio-pill" id="pillLikuid">
-          <div class="r-name">LIKUIDITAS</div>
-          <div class="r-val" id="valLikuid">-</div>
-        </div>
-        <div class="ratio-pill" id="pillSolva">
-          <div class="r-name">SOLVABILITAS</div>
-          <div class="r-val" id="valSolva">-</div>
-        </div>
-        <div class="ratio-pill" id="pillRenta">
-          <div class="r-name">RENTABILITAS</div>
-          <div class="r-val" id="valRenta">-</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TOMBOL LOGOUT -->
-    <button class="btn-logout" onclick="logout()">Keluar / Logout</button>
-
   </div>
 
   <script>
-    // Ganti dengan URL Web App Apps Script Anda
-    const API_URL = "https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID_ANDA/exec";
+    const API_URL = 'GANTI_DENGAN_URL_APPS_SCRIPT_ANDA';
 
-    // 1. Cek Login
-    const rawUser = localStorage.getItem("kkgs_user");
-    if (!rawUser) {
-      window.location.href = "login.html";
-    } else {
+    function formatRupiah(angka) {
+      const n = Number(angka) || 0;
+      return 'Rp ' + n.toLocaleString('id-ID');
+    }
+
+    async function loadRingkasan() {
       try {
-        const user = JSON.parse(rawUser);
-        document.getElementById("userName").textContent = user.nama_anggota || user.nama || "Anggota KKGS";
-        document.getElementById("userNo").textContent = user.no_anggota || "-";
-      } catch (e) {
-        window.location.href = "login.html";
-      }
-    }
+        const res = await fetch(API_URL + '?action=dashboard_stats');
+        const data = await res.json();
 
-    // 2. Fungsi Logout
-    function logout() {
-      if (confirm("Yakin ingin keluar dari aplikasi?")) {
-        localStorage.removeItem("kkgs_user");
-        window.location.href = "login.html";
-      }
-    }
+        // Sesuaikan nama properti di bawah dengan return dari getDashboardStats() Anda
+        document.getElementById('totalAset').textContent = formatRupiah(data.totalAset || data.total_aset || 0);
+        document.getElementById('shuBerjalan').textContent = formatRupiah(data.shuBerjalan || data.shu || 0);
+        document.getElementById('anggotaAktif').textContent = (data.anggotaAktif || data.totalAnggota || 0) + ' Orang';
+        document.getElementById('kasBank').textContent = formatRupiah(data.kasBank || data.kas || 0);
 
-    // 3. Banner Slider (Auto 5 detik + Swipe)
-    (function() {
-      const track = document.getElementById("bannerTrack");
-      const dotsContainer = document.getElementById("bannerDots");
-      const slides = track ? track.children : [];
-      const total = slides.length;
-      if (total === 0) return;
-
-      let current = 0;
-      let timer = null;
-      let startX = 0;
-
-      for (let i = 0; i < total; i++) {
-        const dot = document.createElement("span");
-        dot.className = "banner-dot" + (i === 0 ? " active" : "");
-        dot.addEventListener("click", () => goTo(i, true));
-        dotsContainer.appendChild(dot);
-      }
-
-      function updateDots() {
-        Array.from(dotsContainer.children).forEach((d, i) => {
-          d.classList.toggle("active", i === current);
-        });
-      }
-
-      function goTo(index, resetTimer) {
-        current = (index + total) % total;
-        track.style.transform = `translateX(-${current * 100}%)`;
-        updateDots();
-        if (resetTimer) startAuto();
-      }
-
-      function startAuto() {
-        clearInterval(timer);
-        timer = setInterval(() => goTo(current + 1, false), 5000);
-      }
-
-      track.addEventListener("touchstart", (e) => {
-        startX = e.touches[0].clientX;
-        clearInterval(timer);
-      }, { passive: true });
-
-      track.addEventListener("touchend", (e) => {
-        const diff = e.changedTouches[0].clientX - startX;
-        if (diff < -40) goTo(current + 1, false);
-        else if (diff > 40) goTo(current - 1, false);
-        startAuto();
-      }, { passive: true });
-
-      startAuto();
-    })();
-
-    // 4. Format Singkat (M / Jt / Rb)
-    function formatShort(val) {
-      const n = Number(val) || 0;
-      const abs = Math.abs(n);
-      let str = "";
-      if (abs >= 1e9) str = (abs / 1e9).toFixed(2) + " M";
-      else if (abs >= 1e6) str = (abs / 1e6).toFixed(1) + " Jt";
-      else if (abs >= 1e3) str = (abs / 1e3).toFixed(0) + " Rb";
-      else str = new Intl.NumberFormat("id-ID").format(abs);
-      return (n < 0 && str !== "0" ? "-" : "") + str;
-    }
-
-    // 5. Ambil Ringkasan Performa Koperasi dari API
-    async function loadPerforma() {
-      const statusEl = document.getElementById("perfStatus");
-      try {
-        const res = await fetch(`${API_URL}?action=dashboard_stats`);
-        const json = await res.json();
-        if (!json || !json.k) throw new Error("Data kosong");
-
-        const k = json.k;
-        const shu = Number(json.shu) || 0;
-        const stats = json.stats || { aktif: 0, baru: 0 };
-
-        document.getElementById("valAset").textContent = formatShort(k.total_aset);
-        document.getElementById("valShu").textContent = formatShort(shu);
-        document.getElementById("valAnggota").textContent = (Number(stats.aktif) + Number(stats.baru)) + " Org";
-        document.getElementById("valKasBank").textContent = formatShort((Number(k.kas_tunai) || 0) + (Number(k.bank) || 0));
-
-        // Hitung Rasio (mengikuti rumus home.html web)
-        const likuid = k.hutang_lancar > 0 ? ((k.harta_lancar / k.hutang_lancar) * 100).toFixed(1) : 0;
-        const solva  = k.total_aset > 0 ? ((k.hutang_lancar / k.total_aset) * 100).toFixed(1) : 0;
-        const renta  = k.pendapatan > 0 ? ((shu / k.pendapatan) * 100).toFixed(1) : 0;
-
-        document.getElementById("valLikuid").textContent = likuid + "%";
-        document.getElementById("valSolva").textContent = solva + "%";
-        document.getElementById("valRenta").textContent = renta + "%";
-
-        // Warna indikator bawah
-        document.getElementById("pillLikuid").classList.add(likuid >= 150 ? "good" : (likuid >= 100 ? "warn" : "bad"));
-        document.getElementById("pillSolva").classList.add(solva <= 60 ? "good" : "bad");
-        document.getElementById("pillRenta").classList.add(renta >= 5 ? "good" : "warn");
-
-        statusEl.textContent = "Diperbarui";
+        document.getElementById('rasioLikuiditas').textContent = (data.likuiditas || 0) + '%';
+        document.getElementById('rasioSolvabilitas').textContent = (data.solvabilitas || 0) + '%';
+        document.getElementById('rasioRentabilitas').textContent = (data.rentabilitas || 0) + '%';
       } catch (err) {
-        statusEl.textContent = "Menunggu API";
+        console.error('Gagal memuat data:', err);
+        document.getElementById('totalAset').textContent = 'Gagal';
       }
     }
 
-    loadPerforma();
+    loadRingkasan();
   </script>
-
 </body>
 </html>
