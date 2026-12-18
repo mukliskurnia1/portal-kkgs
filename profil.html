@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Profil Saya - KKGS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body {
+      background: #f3f4f6;
+      min-height: 100vh;
+      padding-bottom: 40px;
+      color: #1f2937;
+    }
+    .header {
+      background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%);
+      color: #ffffff;
+      padding: 18px 16px 28px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 6px 18px rgba(13, 71, 161, 0.2);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .btn-back {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .header h2 { font-size: 18px; font-weight: 800; }
+    .profile-hero {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+    }
+    .hero-name { font-size: 16px; font-weight: 800; }
+    .hero-meta { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+    .badge-status {
+      display: inline-block;
+      margin-top: 4px;
+      background: #10b981;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .container { padding: 16px; margin-top: -16px; }
+    .section-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0d47a1;
+      margin-bottom: 12px;
+      border-bottom: 1.5px solid #e5e7eb;
+      padding-bottom: 6px;
+    }
+    .section-title.red { color: #b91c1c; }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px dashed #e5e7eb;
+      font-size: 13px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { color: #6b7280; font-weight: 600; }
+    .info-val { color: #111827; font-weight: 700; text-align: right; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 5px;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus { border-color: #1976d2; }
+
+    .btn-save {
+      width: 100%;
+      padding: 12px;
+      background: #0d47a1;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-save.red { background: #dc2626; }
+    .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .msg {
+      margin-top: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: none;
+    }
+    .msg.ok { display: block; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .msg.err { display: block; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-top">
+      <a href="home.html" class="btn-back">← Kembali</a>
+      <h2>Profil Saya</h2>
+    </div>
+    <div class="profile-hero">
+      <div class="avatar" id="avatarInitial">A</div>
+      <div>
+        <div class="hero-name" id="heroNama">Memuat...</div>
+        <div class="hero-meta" id="heroNo">No. Anggota: -</div>
+        <span class="badge-status" id="heroStatus">AKTIF</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- INFO KEANGGOTAAN -->
+    <div class="section-card">
+      <div class="section-title">🪪 Data Keanggotaan</div>
+      <div class="info-row">
+        <span class="info-label">No. Anggota</span>
+        <span class="info-val" id="infoNo">-</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Nama Lengkap</span>
+        <span class="info-val" id="infoNama">-</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">NIK</span>
+        <span class="info-val" id="infoNik">-</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Status</span>
+        <span class="info-val" id="infoStatus">-</span>
+      </div>
+    </div>
+
+    <!-- EDIT DATA DIRI -->
+    <div class="section-card">
+      <div class="section-title">✏️ Perbarui Data Diri</div>
+      <div class="form-group">
+        <label for="inputHp">No. HP / WhatsApp</label>
+        <input type="tel" id="inputHp" placeholder="Contoh: 081234567890">
+      </div>
+      <div class="form-group">
+        <label for="inputTglLahir">Tanggal Lahir</label>
+        <input type="date" id="inputTglLahir">
+      </div>
+      <button class="btn-save" id="btnSimpanProfil" onclick="simpanProfil()">Simpan Perubahan</button>
+      <div class="msg" id="msgProfil"></div>
+    </div>
+
+    <!-- GANTI PASSWORD -->
+    <div class="section-card">
+      <div class="section-title red">🔑 Ganti Password</div>
+      <div class="form-group">
+        <label for="passLama">Password Lama</label>
+        <input type="password" id="passLama" placeholder="Masukkan password saat ini">
+      </div>
+      <div class="form-group">
+        <label for="passBaru">Password Baru</label>
+        <input type="password" id="passBaru" placeholder="Minimal 6 karakter">
+      </div>
+      <div class="form-group">
+        <label for="passKonfirm">Konfirmasi Password Baru</label>
+        <input type="password" id="passKonfirm" placeholder="Ulangi password baru">
+      </div>
+      <button class="btn-save red" id="btnGantiPass" onclick="gantiPassword()">Ubah Password</button>
+      <div class="msg" id="msgPass"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyQM6PKXwB_AnzKwrn8auqjdWmAsh8Z_PyW_ZL48yrx2i3bx3dcdiAMs1D8dKkZL4V2/exec";
+    const rawUser = localStorage.getItem("kkgs_user");
+    if (!rawUser) window.location.href = "login.html";
+
+    const user = JSON.parse(rawUser || "{}");
+
+    function tampilkanDasar(u) {
+      const nama = u.nama_anggota || "Anggota KKGS";
+      document.getElementById("avatarInitial").textContent = nama.trim().charAt(0).toUpperCase();
+      document.getElementById("heroNama").textContent = nama;
+      document.getElementById("heroNo").textContent = "No. Anggota: " + (u.no_anggota || "-");
+      document.getElementById("heroStatus").textContent = u.status_keanggotaan || "AKTIF";
+
+      document.getElementById("infoNo").textContent = u.no_anggota || "-";
+      document.getElementById("infoNama").textContent = nama;
+      document.getElementById("infoNik").textContent = u.nik || u.NIK || "-";
+      document.getElementById("infoStatus").textContent = u.status_keanggotaan || "-";
+    }
+
+    function setMsg(id, text, isOk) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = "msg " + (isOk ? "ok" : "err");
+    }
+
+    async function muatProfil() {
+      tampilkanDasar(user);
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "get_profil",
+            no_anggota: user.no_anggota
+          })
+        });
+        const result = await res.json();
+        if (result.status === "sukses" && result.data) {
+          const p = result.data;
+          if (p.no_hp) document.getElementById("inputHp").value = p.no_hp;
+          if (p.tanggal_lahir) {
+            // Normalisasi format yyyy-mm-dd untuk input type="date"
+            const tglStr = String(p.tanggal_lahir).split("T")[0];
+            document.getElementById("inputTglLahir").value = tglStr;
+          }
+          tampilkanDasar({ ...user, ...p });
+        }
+      } catch (e) {
+        // Tetap tampilkan data dasar dari localStorage jika gagal refresh
+      }
+    }
+
+    async function simpanProfil() {
+      const noHp = document.getElementById("inputHp").value.trim();
+      const tglLahir = document.getElementById("inputTglLahir").value;
+      const btn = document.getElementById("btnSimpanProfil");
+
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "update_profil",
+            no_anggota: user.no_anggota,
+            no_hp: noHp,
+            tanggal_lahir: tglLahir
+          })
+        });
+        const result = await res.json();
+        if (result.status === "sukses") {
+          setMsg("msgProfil", result.message || "Data diri berhasil diperbarui.", true);
+        } else {
+          setMsg("msgProfil", result.message || "Gagal memperbarui data diri.", false);
+        }
+      } catch (e) {
+        setMsg("msgProfil", "Gagal terhubung ke server: " + e.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Perubahan";
+      }
+    }
+
+    async function gantiPassword() {
+      const passLama = document.getElementById("passLama").value.trim();
+      const passBaru = document.getElementById("passBaru").value.trim();
+      const passKonfirm = document.getElementById("passKonfirm").value.trim();
+      const btn = document.getElementById("btnGantiPass");
+
+      if (!passLama || !passBaru || !passKonfirm) {
+        setMsg("msgPass", "Semua kolom password wajib diisi.", false);
+        return;
+      }
+      if (passBaru.length < 6) {
+        setMsg("msgPass", "Password baru minimal 6 karakter.", false);
+        return;
+      }
+      if (passBaru !== passKonfirm) {
+        setMsg("msgPass", "Konfirmasi password baru tidak cocok.", false);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Memproses...";
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "ganti_password",
+            no_anggota: user.no_anggota,
+            password_lama: passLama,
+            password_baru: passBaru
+          })
+        });
+        const result = await res.json();
+        if (result.status === "sukses") {
+          setMsg("msgPass", result.message || "Password berhasil diubah!", true);
+          document.getElementById("passLama").value = "";
+          document.getElementById("passBaru").value = "";
+          document.getElementById("passKonfirm").value = "";
+        } else {
+          setMsg("msgPass", result.message || "Password lama salah atau gagal diubah.", false);
+        }
+      } catch (e) {
+        setMsg("msgPass", "Gagal terhubung ke server: " + e.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Ubah Password";
+      }
+    }
+
+    muatProfil();
+  </script>
+
+</body>
+</html>
