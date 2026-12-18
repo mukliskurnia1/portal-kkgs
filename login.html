@@ -108,24 +108,52 @@
     <div class="error-msg" id="errorMsg"></div>
   </div>
 
-  <script>
-    function kirimLogin() {
+<script>
+    // GANTI dengan URL Web App Google Apps Script Anda (hasil Deploy -> Web app)
+    const API_URL = "https://script.google.com/macros/s/MASUKKAN_ID_DEPLOYMENT_ANDA/exec";
+
+    async function kirimLogin() {
       const nik = document.getElementById('nik').value.trim();
       const pass = document.getElementById('password').value.trim();
       const err = document.getElementById('errorMsg');
+      const btn = document.querySelector('.btn-login');
 
       if (!nik || !pass) {
         err.textContent = "NIK dan Password wajib diisi!";
         return;
       }
-      err.textContent = "";
 
-      // Kirim data ke Kodular melalui WebViewString
-      const payload = JSON.stringify({ nik: nik, password: pass });
-      if (window.AppInventor) {
-        window.AppInventor.setWebViewString(payload);
-      } else {
-        err.textContent = "Hanya berjalan di dalam aplikasi Kodular.";
+      err.style.color = "#dc2626";
+      err.textContent = "";
+      btn.disabled = true;
+      btn.textContent = "MEMERIKSA...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "login",
+            nik: nik,
+            password: pass
+          })
+        });
+
+        const result = await res.json();
+
+        if (result.status === "sukses") {
+          // Simpan data sesi anggota
+          localStorage.setItem("kkgs_user", JSON.stringify(result.data));
+          
+          // Pindah ke halaman Home / Dashboard
+          window.location.href = "home.html";
+        } else {
+          err.textContent = result.message || "Login gagal!";
+        }
+      } catch (e) {
+        err.textContent = "Gagal terhubung ke server. Periksa koneksi atau URL API.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "MASUK";
       }
     }
   </script>
