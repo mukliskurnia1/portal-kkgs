@@ -212,13 +212,12 @@
   </div>
 
   <script>
-    // === AMBIL NAMA & NOMOR ANGGOTA DARI STORAGE LOGIN ===
+    // === AMBIL NAMA & NOMOR ANGGOTA DARI STORAGE LOGIN (kkgs_user) ===
     (function loadUserInfo() {
       const storage = localStorage.length > 0 ? localStorage : sessionStorage;
 
-      // Coba baca dari objek JSON jika halaman login menyimpan sebagai JSON
       let userObj = null;
-      const jsonKeys = ['user', 'userData', 'anggota', 'loginUser', 'sessionUser'];
+      const jsonKeys = ['kkgs_user', 'user', 'userData', 'anggota', 'loginUser', 'sessionUser'];
       for (const k of jsonKeys) {
         const raw = storage.getItem(k);
         if (raw) {
@@ -232,14 +231,14 @@
         }
       }
 
-      const nama = (userObj && (userObj.nama || userObj.namaAnggota || userObj.name))
+      const nama = (userObj && (userObj.nama_anggota || userObj.nama || userObj.namaAnggota || userObj.name))
         || storage.getItem('nama')
         || storage.getItem('namaAnggota')
         || storage.getItem('nama_anggota')
         || storage.getItem('userName')
         || 'Anggota KKGS';
 
-      const no = (userObj && (userObj.noAnggota || userObj.no_anggota || userObj.idAnggota || userObj.id || userObj.nomor))
+      const no = (userObj && (userObj.no_anggota || userObj.noAnggota || userObj.idAnggota || userObj.id || userObj.nomor))
         || storage.getItem('noAnggota')
         || storage.getItem('no_anggota')
         || storage.getItem('idAnggota')
