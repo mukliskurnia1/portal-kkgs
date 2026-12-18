@@ -419,8 +419,8 @@
       // 3. Riwayat Pembayaran / Setoran
       renderTabelRiwayat(document.getElementById("wrapHistory"), d.history, false);
 
-      // 4. Riwayat Pengeluaran / Penarikan
-      const dataPengeluaran = d.history_out || d.pengeluaran || d.penarikan || d.history_pengeluaran || d.historyOut || [];
+      // 4. Riwayat Pengeluaran / Penarikan (sesuai nama field di API: d.expenses)
+      const dataPengeluaran = d.expenses || d.history_out || d.pengeluaran || [];
       renderTabelRiwayat(document.getElementById("wrapHistoryOut"), dataPengeluaran, true);
     }
 
