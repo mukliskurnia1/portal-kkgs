@@ -105,7 +105,7 @@
       color: #374151;
       margin-bottom: 5px;
     }
-    .form-group input {
+    .form-group input, .form-group textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1.5px solid #d1d5db;
@@ -113,8 +113,10 @@
       font-size: 13.5px;
       outline: none;
       transition: border-color 0.2s;
+      font-family: inherit;
     }
-    .form-group input:focus { border-color: #1976d2; }
+    .form-group textarea { resize: vertical; min-height: 75px; }
+    .form-group input:focus, .form-group textarea:focus { border-color: #1976d2; }
 
     .btn-save {
       width: 100%;
@@ -186,7 +188,15 @@
     <div class="section-card">
       <div class="section-title">✏️ Perbarui Data Diri</div>
       <div class="form-group">
-        <label for="inputHp">No. HP / WhatsApp</label>
+        <label for="inputAlamat">Alamat Lengkap</label>
+        <textarea id="inputAlamat" placeholder="Masukkan alamat lengkap (Dusun/Jalan, RT/RW, Desa, Kec.)"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="inputAbsen">Absen / No. Absen</label>
+        <input type="text" id="inputAbsen" placeholder="Contoh: 12 atau kode absen Anda">
+      </div>
+      <div class="form-group">
+        <label for="inputHp">No. Handphone / WhatsApp</label>
         <input type="tel" id="inputHp" placeholder="Contoh: 081234567890">
       </div>
       <div class="form-group">
@@ -256,9 +266,12 @@
         const result = await res.json();
         if (result.status === "sukses" && result.data) {
           const p = result.data;
+          const alamatVal = p.alamat_lengkap || p.alamat || "";
+          const absenVal = p.absen || p.no_absen || "";
+          if (alamatVal) document.getElementById("inputAlamat").value = alamatVal;
+          if (absenVal) document.getElementById("inputAbsen").value = absenVal;
           if (p.no_hp) document.getElementById("inputHp").value = p.no_hp;
           if (p.tanggal_lahir) {
-            // Normalisasi format yyyy-mm-dd untuk input type="date"
             const tglStr = String(p.tanggal_lahir).split("T")[0];
             document.getElementById("inputTglLahir").value = tglStr;
           }
@@ -270,6 +283,8 @@
     }
 
     async function simpanProfil() {
+      const alamat = document.getElementById("inputAlamat").value.trim();
+      const absen = document.getElementById("inputAbsen").value.trim();
       const noHp = document.getElementById("inputHp").value.trim();
       const tglLahir = document.getElementById("inputTglLahir").value;
       const btn = document.getElementById("btnSimpanProfil");
@@ -282,6 +297,10 @@
           body: JSON.stringify({
             action: "update_profil",
             no_anggota: user.no_anggota,
+            alamat_lengkap: alamat,
+            alamat: alamat,
+            absen: absen,
+            no_absen: absen,
             no_hp: noHp,
             tanggal_lahir: tglLahir
           })
