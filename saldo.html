@@ -97,7 +97,23 @@
       margin-bottom: 12px;
       border-bottom: 1.5px solid #e5e7eb;
       padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
+    .section-title.red { color: #b91c1c; }
+    .pill-rp {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #facc15;
+      color: #111827;
+      white-space: nowrap;
+    }
+    .pill-rp.red { background: #dc2626; color: #ffffff; }
+
     .row-item {
       display: flex;
       justify-content: space-between;
@@ -136,30 +152,63 @@
     .badge.danger { background: #ef4444; }
     .loan-detail { font-size: 12px; color: #4b5563; line-height: 1.6; }
 
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid #e5e7eb; }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12px;
-      min-width: 520px;
+      font-size: 11.5px;
+      min-width: 760px;
     }
     th, td {
-      padding: 7px 6px;
+      padding: 8px 7px;
       border-bottom: 1px solid #e5e7eb;
       text-align: right;
+      white-space: nowrap;
     }
     th:first-child, td:first-child {
       text-align: left;
       position: sticky;
       left: 0;
-      background: #ffffff;
+      z-index: 1;
       font-weight: 600;
+      background: #ffffff;
+      border-right: 1px solid #e5e7eb;
     }
-    th {
-      background: #e3f2fd;
-      color: #0d47a1;
+    thead th {
+      background: #1f2937;
+      color: #ffffff;
       font-weight: 700;
     }
+    thead th:first-child {
+      background: #1f2937;
+      color: #ffffff;
+      border-right: 1px solid #374151;
+    }
+    thead th.col-total {
+      background: #0d6efd;
+      color: #ffffff;
+    }
+    thead th.col-total.red {
+      background: #dc2626;
+      color: #ffffff;
+    }
+    td.col-total {
+      font-weight: 800;
+      color: #0d6efd;
+      background: #f8fafc;
+    }
+    td.col-total.red { color: #dc2626; }
+    .text-red { color: #dc2626; font-weight: 600; }
+    tr.row-total td {
+      background: #f3f4f6;
+      font-weight: 800;
+      border-top: 2px solid #cbd5e1;
+      border-bottom: none;
+    }
+    tr.row-total td:first-child { background: #f3f4f6; }
+    tr.row-total.blue td { color: #0d47a1; }
+    tr.row-total.red td { color: #b91c1c; }
+
     .loading, .empty, .error {
       text-align: center;
       padding: 20px;
@@ -213,8 +262,19 @@
       </div>
 
       <div class="section-card">
-        <div class="section-title">📅 Riwayat Setoran Bulanan (<span id="lblTahun"></span>)</div>
+        <div class="section-title">
+          <span>📅 Riwayat Pembayaran / Setoran (<span id="lblTahun"></span>)</span>
+          <span class="pill-rp">DALAM RUPIAH (RP)</span>
+        </div>
         <div class="table-wrap" id="wrapHistory"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title red">
+          <span>💸 Riwayat Pengeluaran / Penarikan (<span id="lblTahunOut"></span>)</span>
+          <span class="pill-rp red">DALAM RUPIAH (RP)</span>
+        </div>
+        <div class="table-wrap" id="wrapHistoryOut"></div>
       </div>
     </div>
   </div>
@@ -227,7 +287,6 @@
     const user = JSON.parse(rawUser || "{}");
     document.getElementById("userInfo").textContent = (user.nama_anggota || "-") + " (" + (user.no_anggota || "-") + ")";
 
-    // Isi dropdown tahun (tahun sekarang s.d. 3 tahun ke belakang)
     const tahunSel = document.getElementById("tahunSelect");
     const thnSekarang = new Date().getFullYear();
     for (let y = thnSekarang; y >= thnSekarang - 3; y--) {
@@ -238,7 +297,7 @@
     }
 
     const fmtRp = (num) => "Rp " + new Intl.NumberFormat("id-ID").format(Math.round(num || 0));
-    const fmtNum = (num) => num ? new Intl.NumberFormat("id-ID").format(Math.round(num)) : "-";
+    const fmtNum = (num) => (Number(num) > 0) ? new Intl.NumberFormat("id-ID").format(Math.round(num)) : "-";
 
     async function muatSaldo() {
       const tahun = Number(tahunSel.value);
@@ -246,6 +305,7 @@
       const contentArea = document.getElementById("contentArea");
 
       document.getElementById("lblTahun").textContent = tahun;
+      document.getElementById("lblTahunOut").textContent = tahun;
       statusBox.className = "loading";
       statusBox.style.display = "block";
       statusBox.textContent = "Memuat data saldo tahun " + tahun + "...";
@@ -273,6 +333,44 @@
         statusBox.className = "error";
         statusBox.textContent = "Gagal: " + err.message;
       }
+    }
+
+    function renderTabelRiwayat(containerEl, rows, isPengeluaran) {
+      const bulanLabels = ["JAN","FEB","MAR","APR","MEI","JUN","JUL","AGU","SEP","OKT","NOV","DES"];
+      if (!rows || rows.length === 0) {
+        containerEl.innerHTML = `<div class="empty">Belum ada data ${isPengeluaran ? "pengeluaran / penarikan" : "setoran"} di tahun ini.</div>`;
+        return;
+      }
+
+      const colTotalClass = isPengeluaran ? "col-total red" : "col-total";
+      const valClass = isPengeluaran ? "text-red" : "";
+      const rowTotalClass = isPengeluaran ? "row-total red" : "row-total blue";
+      const sumBulan = new Array(12).fill(0);
+      let grandTotal = 0;
+
+      let html = `<table><thead><tr><th>${isPengeluaran ? "AKUN / PENARIKAN / PENCAIRAN" : "AKUN / TRANSAKSI"}</th>`;
+      bulanLabels.forEach(b => html += `<th>${b}</th>`);
+      html += `<th class="${colTotalClass}">TOTAL</th></tr></thead><tbody>`;
+
+      rows.forEach(h => {
+        const arr = Array.isArray(h.data) ? h.data : [];
+        let rowSum = Number(h.total) || 0;
+        html += `<tr><td>${h.akun}</td>`;
+        for (let i = 0; i < 12; i++) {
+          const val = Number(arr[i]) || 0;
+          sumBulan[i] += val;
+          html += `<td class="${val > 0 ? valClass : ""}">${fmtNum(val)}</td>`;
+        }
+        grandTotal += rowSum;
+        html += `<td class="${colTotalClass}">${fmtNum(rowSum)}</td></tr>`;
+      });
+
+      html += `<tr class="${rowTotalClass}"><td>TOTAL</td>`;
+      sumBulan.forEach(v => html += `<td>${fmtNum(v)}</td>`);
+      html += `<td>${fmtNum(grandTotal)}</td></tr>`;
+      html += `</tbody></table>`;
+
+      containerEl.innerHTML = html;
     }
 
     function renderSaldo(d) {
@@ -318,24 +416,12 @@
       }
       document.getElementById("totPinjaman").textContent = fmtRp(totalPinj);
 
-      // 3. Riwayat Setoran Bulanan
-      const wrapHistory = document.getElementById("wrapHistory");
-      const bulanLabels = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Ags","Sep","Okt","Nov","Des"];
-      if (d.history && d.history.length > 0) {
-        let html = `<table><thead><tr><th>Akun</th>`;
-        bulanLabels.forEach(b => html += `<th>${b}</th>`);
-        html += `<th>Total</th></tr></thead><tbody>`;
+      // 3. Riwayat Pembayaran / Setoran
+      renderTabelRiwayat(document.getElementById("wrapHistory"), d.history, false);
 
-        d.history.forEach(h => {
-          html += `<tr><td>${h.akun}</td>`;
-          h.data.forEach(val => html += `<td>${fmtNum(val)}</td>`);
-          html += `<td><b>${fmtNum(h.total)}</b></td></tr>`;
-        });
-        html += `</tbody></table>`;
-        wrapHistory.innerHTML = html;
-      } else {
-        wrapHistory.innerHTML = `<div class="empty">Belum ada riwayat setoran di tahun ini.</div>`;
-      }
+      // 4. Riwayat Pengeluaran / Penarikan
+      const dataPengeluaran = d.history_out || d.pengeluaran || d.penarikan || d.history_pengeluaran || d.historyOut || [];
+      renderTabelRiwayat(document.getElementById("wrapHistoryOut"), dataPengeluaran, true);
     }
 
     muatSaldo();
