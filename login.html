@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Login KKGS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%);
+      padding: 20px;
+    }
+    .login-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 360px;
+      padding: 36px 26px;
+      border-radius: 18px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
+      text-align: center;
+    }
+    .logo-box {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: #e3f2fd;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 32px;
+      color: #0d47a1;
+    }
+    h2 {
+      font-size: 20px;
+      color: #1f2937;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    p.subtitle {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 24px;
+    }
+    .input-group {
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-group input:focus {
+      border-color: #0d47a1;
+      box-shadow: 0 0 0 3px rgba(13, 71, 161, 0.12);
+    }
+    button.btn-login {
+      width: 100%;
+      padding: 13px;
+      margin-top: 6px;
+      background: #0d47a1;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button.btn-login:active {
+      background: #08306b;
+      transform: scale(0.98);
+    }
+    .error-msg {
+      color: #dc2626;
+      font-size: 12px;
+      margin-top: 10px;
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-card">
+    <div class="logo-box">🏛️</div>
+    <h2>LOGIN ANGGOTA</h2>
+    <p class="subtitle">Koperasi Karyawan Griya Sumedang</p>
+
+    <div class="input-group">
+      <input type="number" id="nik" placeholder="Masukkan NIK KTP" inputmode="numeric">
+    </div>
+    <div class="input-group">
+      <input type="password" id="password" placeholder="Password (default: 123456)">
+    </div>
+
+    <button class="btn-login" onclick="kirimLogin()">MASUK</button>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <script>
+    function kirimLogin() {
+      const nik = document.getElementById('nik').value.trim();
+      const pass = document.getElementById('password').value.trim();
+      const err = document.getElementById('errorMsg');
+
+      if (!nik || !pass) {
+        err.textContent = "NIK dan Password wajib diisi!";
+        return;
+      }
+      err.textContent = "";
+
+      // Kirim data ke Kodular melalui WebViewString
+      const payload = JSON.stringify({ nik: nik, password: pass });
+      if (window.AppInventor) {
+        window.AppInventor.setWebViewString(payload);
+      } else {
+        err.textContent = "Hanya berjalan di dalam aplikasi Kodular.";
+      }
+    }
+  </script>
+
+</body>
+</html>
