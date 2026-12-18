@@ -11,13 +11,36 @@
     /* WRAPPER AGAR RAPI DI HP & DESKTOP */
     .container { max-width: 600px; margin: 0 auto; }
 
-    /* HEADER */
-    .header { margin-bottom: 14px; }
-    .header h2 { margin: 0; font-size: 20px; color: #0f172a; }
-    .header p { margin: 2px 0 0; font-size: 13px; color: #64748b; }
+    /* HEADER SAPAAN ANGGOTA */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 4px 2px;
+      gap: 10px;
+    }
+    .greeting-text { font-size: 13px; color: #64748b; margin: 0 0 2px; }
+    .member-name { font-size: 20px; font-weight: 700; color: #0f172a; margin: 0; line-height: 1.2; }
+    .member-badge {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #bae6fd;
+      white-space: nowrap;
+    }
 
     /* 3 BANNER SLIDER */
-    .slider-wrap { position: relative; overflow: hidden; border-radius: 16px; box-shadow: 0 4px 12px rgba(13, 110, 253, 0.18); margin-bottom: 18px; }
+    .slider-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(13, 110, 253, 0.18);
+      margin-bottom: 18px;
+    }
     .slider { display: flex; transition: transform 0.45s ease; }
     .slide {
       min-width: 100%;
@@ -26,7 +49,7 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      min-height: 130px;
+      min-height: 132px;
       user-select: none;
     }
     .slide-1 { background: linear-gradient(135deg, #0d6efd, #0a58ca); }
@@ -92,35 +115,39 @@
 
     .menu-label { font-size: 14px; font-weight: 600; }
 
-    /* TOMBOL LOGOUT DI BAWAH */
+    /* TOMBOL LOGOUT MERAH SOLID */
     .logout-btn {
-      margin-top: 20px;
+      margin-top: 22px;
       width: 100%;
-      padding: 13px;
-      background: #fee2e2;
-      color: #dc2626;
-      border: 1px solid #fecaca;
+      padding: 14px;
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      border: none;
       border-radius: 12px;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: background 0.15s ease, transform 0.15s ease;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.28);
+      transition: opacity 0.15s ease, transform 0.15s ease;
     }
-    .logout-btn:hover { background: #fecaca; }
+    .logout-btn:hover { opacity: 0.92; }
     .logout-btn:active { transform: scale(0.98); }
   </style>
 </head>
 <body>
 
   <div class="container">
-    <!-- HEADER -->
+    <!-- HEADER SAPAAN: SELAMAT DATANG, NAMA & NO ANGGOTA -->
     <div class="header">
-      <h2>Koperasi KKGS</h2>
-      <p>Portal Layanan Anggota</p>
+      <div>
+        <p class="greeting-text">Selamat Datang,</p>
+        <h2 class="member-name" id="namaAnggota">Anggota KKGS</h2>
+      </div>
+      <div class="member-badge" id="noAnggota">No: -</div>
     </div>
 
     <!-- 3 BANNER SLIDER -->
@@ -178,13 +205,51 @@
       </a>
     </div>
 
-    <!-- TOMBOL LOGOUT DI BAWAH -->
+    <!-- TOMBOL LOGOUT MERAH SOLID -->
     <button type="button" class="logout-btn" onclick="handleLogout()">
       🚪 Logout
     </button>
   </div>
 
   <script>
+    // === AMBIL NAMA & NOMOR ANGGOTA DARI STORAGE LOGIN ===
+    (function loadUserInfo() {
+      const storage = localStorage.length > 0 ? localStorage : sessionStorage;
+
+      // Coba baca dari objek JSON jika halaman login menyimpan sebagai JSON
+      let userObj = null;
+      const jsonKeys = ['user', 'userData', 'anggota', 'loginUser', 'sessionUser'];
+      for (const k of jsonKeys) {
+        const raw = storage.getItem(k);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              userObj = parsed;
+              break;
+            }
+          } catch (e) {}
+        }
+      }
+
+      const nama = (userObj && (userObj.nama || userObj.namaAnggota || userObj.name))
+        || storage.getItem('nama')
+        || storage.getItem('namaAnggota')
+        || storage.getItem('nama_anggota')
+        || storage.getItem('userName')
+        || 'Anggota KKGS';
+
+      const no = (userObj && (userObj.noAnggota || userObj.no_anggota || userObj.idAnggota || userObj.id || userObj.nomor))
+        || storage.getItem('noAnggota')
+        || storage.getItem('no_anggota')
+        || storage.getItem('idAnggota')
+        || storage.getItem('id')
+        || '-';
+
+      document.getElementById('namaAnggota').textContent = nama;
+      document.getElementById('noAnggota').textContent = 'No: ' + no;
+    })();
+
     // === LOGIKA 3 BANNER SLIDER ===
     let currentSlide = 0;
     const totalSlides = 3;
