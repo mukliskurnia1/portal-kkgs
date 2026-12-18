@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Beranda Anggota - KKGS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body {
+      background: #f3f4f6;
+      min-height: 100vh;
+      padding-bottom: 30px;
+    }
+    .header {
+      background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%);
+      color: #ffffff;
+      padding: 24px 20px 32px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 6px 18px rgba(13, 71, 161, 0.2);
+    }
+    .header p.welcome { font-size: 13px; opacity: 0.85; margin-bottom: 4px; }
+    .header h2 { font-size: 20px; font-weight: 800; }
+    .header .badge {
+      display: inline-block;
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+    .container {
+      padding: 0 16px;
+      margin-top: -18px;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .menu-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px 14px;
+      text-align: center;
+      text-decoration: none;
+      color: #1f2937;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      transition: transform 0.15s;
+    }
+    .menu-card:active { transform: scale(0.97); }
+    .menu-icon { font-size: 30px; margin-bottom: 8px; }
+    .menu-title { font-size: 14px; font-weight: 700; }
+    .btn-logout {
+      display: block;
+      width: 100%;
+      margin-top: 24px;
+      padding: 13px;
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <p class="welcome">Selamat Datang,</p>
+    <h2 id="namaAnggota">Memuat...</h2>
+    <span class="badge" id="infoAnggota">No. Anggota: -</span>
+  </div>
+
+  <div class="container">
+    <div class="menu-grid">
+      <a href="saldo.html" class="menu-card">
+        <div class="menu-icon">💰</div>
+        <div class="menu-title">Cek Saldo</div>
+      </a>
+      <a href="neraca.html" class="menu-card">
+        <div class="menu-icon">📊</div>
+        <div class="menu-title">Laporan Neraca</div>
+      </a>
+      <a href="profil.html" class="menu-card">
+        <div class="menu-icon">👤</div>
+        <div class="menu-title">Profil Saya</div>
+      </a>
+      <a href="pengajuan.html" class="menu-card">
+        <div class="menu-icon">📝</div>
+        <div class="menu-title">Pengajuan</div>
+      </a>
+    </div>
+
+    <button class="btn-logout" onclick="logout()">KELUAR (LOGOUT)</button>
+  </div>
+
+  <script>
+    const rawUser = localStorage.getItem("kkgs_user");
+    if (!rawUser) {
+      window.location.href = "login.html";
+    } else {
+      const user = JSON.parse(rawUser);
+      document.getElementById("namaAnggota").textContent = user.nama_anggota || "Anggota KKGS";
+      document.getElementById("infoAnggota").textContent = "No. Anggota: " + (user.no_anggota || "-");
+    }
+
+    function logout() {
+      localStorage.removeItem("kkgs_user");
+      window.location.href = "login.html";
+    }
+  </script>
+
+</body>
+</html>
