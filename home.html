@@ -268,12 +268,12 @@
 
     // === LOGIKA LOGOUT ===
     function handleLogout() {
-      if (confirm('Yakin ingin keluar dari akun?')) {
-        localStorage.clear();
-        sessionStorage.clear();
-        window.location.href = 'login.html';
-      }
-    }
+  if (confirm('Yakin ingin keluar dari akun?')) {
+    localStorage.clear();
+    sessionStorage.clear();
+    window.location.replace('login.html');
+  }
+}
   </script>
 
 </body>
