@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Performa Koperasi - KKGS</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; padding: 16px 16px 32px; background: #f4f6f9; color: #1e293b; }
+    .container { max-width: 600px; margin: 0 auto; }
+
+    /* HEADER */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .top-left { display: flex; align-items: center; gap: 12px; }
+    .back-btn {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: bold;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .page-title { margin: 0; font-size: 18px; font-weight: 700; color: #0f172a; }
+    .page-subtitle { margin: 2px 0 0; font-size: 11.5px; color: #64748b; }
+    .refresh-btn {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0d6efd;
+      cursor: pointer;
+    }
+
+    /* LOADING & ERROR */
+    .state-box {
+      background: #fff;
+      border-radius: 14px;
+      padding: 28px 18px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+      color: #64748b;
+      font-size: 13.5px;
+      margin-bottom: 16px;
+    }
+    .spinner {
+      width: 32px; height: 32px;
+      border: 4px solid #e2e8f0;
+      border-top-color: #0d6efd;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 18px 0 10px;
+    }
+
+    /* GRID 2 KOLOM */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .card-accent-green { border-bottom: 4px solid #16a34a; }
+    .card-accent-amber { border-bottom: 4px solid #f59e0b; }
+    .card-accent-dark { border-bottom: 4px solid #1e293b; }
+    .card-accent-blue { border-bottom: 4px solid #0d6efd; }
+
+    .label-xs { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 4px; }
+    .val-lg { font-size: 19px; font-weight: 800; color: #0f172a; margin: 0; }
+    .val-green { color: #16a34a; }
+    .val-amber { color: #d97706; }
+    .val-blue { color: #0d6efd; }
+    .val-red { color: #dc2626; }
+
+    /* HERO SHU & ROI */
+    .hero-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .hero-card {
+      border-radius: 14px;
+      padding: 16px;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+    .hero-shu { background: linear-gradient(135deg, #0f766e, #115e59); }
+    .hero-modal { background: linear-gradient(135deg, #6f42c1, #4e73df); }
+    .hero-usaha { background: linear-gradient(135deg, #fd7e14, #e83e8c); }
+    .hero-card .h-label { font-size: 11.5px; opacity: 0.9; font-weight: 700; text-transform: uppercase; }
+    .hero-card .h-val { font-size: 22px; font-weight: 800; margin-top: 2px; }
+    .hero-card .h-sub { font-size: 11px; opacity: 0.85; margin-top: 2px; }
+
+    /* RASIO KESEHATAN */
+    .ratio-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .ratio-good { border-left-color: #16a34a; }
+    .ratio-warning { border-left-color: #f59e0b; }
+    .ratio-bad { border-left-color: #dc2626; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #fff;
+    }
+    .bg-good { background: #16a34a; }
+    .bg-warn { background: #f59e0b; color: #1e293b; }
+    .bg-bad { background: #dc2626; }
+
+    /* GRAFIK */
+    .chart-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .chart-wrap { position: relative; height: 220px; width: 100%; }
+    .hidden { display: none; }
+    .footnote { text-align: center; font-size: 11px; color: #94a3b8; margin-top: 16px; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- HEADER -->
+    <div class="top-bar">
+      <div class="top-left">
+        <a href="home.html" class="back-btn">←</a>
+        <div>
+          <h2 class="page-title">Performa Koperasi</h2>
+          <p class="page-subtitle" id="lastUpdate">Memuat data terbaru...</p>
+        </div>
+      </div>
+      <button type="button" class="refresh-btn" onclick="loadPerformance()">↻ Refresh</button>
+    </div>
+
+    <!-- LOADING -->
+    <div id="loadingBox" class="state-box">
+      <div class="spinner"></div>
+      Menarik data real-time dari server KKGS...
+    </div>
+
+    <!-- ERROR -->
+    <div id="errorBox" class="state-box hidden" style="color:#dc2626;">
+      Gagal memuat data performa. Pastikan <code>API_URL</code> benar dan koneksi internet stabil.
+    </div>
+
+    <!-- KONTEN UTAMA -->
+    <div id="contentBox" class="hidden">
+
+      <!-- 1. INDIKATOR USAHA -->
+      <div class="section-title">Indikator Usaha (Tahun Berjalan)</div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div class="card card-accent-green">
+          <div class="label-xs">Modal Sendiri</div>
+          <p class="val-lg val-green" id="vModalSendiri">-</p>
+        </div>
+        <div class="card card-accent-amber">
+          <div class="label-xs">Modal Luar</div>
+          <p class="val-lg val-amber" id="vModalLuar">-</p>
+        </div>
+        <div class="card card-accent-dark">
+          <div class="label-xs">Total Modal</div>
+          <p class="val-lg" id="vTotalModal">-</p>
+        </div>
+        <div class="card card-accent-blue">
+          <div class="label-xs">Volume Usaha</div>
+          <p class="val-lg val-blue" id="vVolumeUsaha">-</p>
+        </div>
+      </div>
+
+      <div class="hero-card hero-shu">
+        <div>
+          <div class="h-label">SHU Berjalan (Laba Bersih)</div>
+          <div class="h-val" id="vShu">-</div>
+          <div class="h-sub" id="vRoiSub">ROI Berjalan (YTD): -</div>
+        </div>
+        <div style="font-size:30px;">📈</div>
+      </div>
+
+      <!-- 2. PROYEKSI HAK ANGGOTA -->
+      <div class="section-title">Daya Tarik Investasi (YTD)</div>
+      <div class="hero-grid">
+        <div class="hero-card hero-modal">
+          <div>
+            <div class="h-label">Jasa Modal Berjalan (50%)</div>
+            <div class="h-val" id="vJasaModal">-</div>
+          </div>
+          <div style="font-size:26px;">🏦</div>
+        </div>
+        <div class="hero-card hero-usaha">
+          <div>
+            <div class="h-label">Jasa Usaha Berjalan (28%)</div>
+            <div class="h-val" id="vJasaUsaha">-</div>
+          </div>
+          <div style="font-size:26px;">🛍️</div>
+        </div>
+      </div>
+
+      <!-- 3. KESEHATAN KEUANGAN -->
+      <div class="section-title">Kesehatan Keuangan</div>
+      <div class="ratio-card" id="boxLik">
+        <div>
+          <div class="label-xs">Likuiditas (CR)</div>
+          <p class="val-lg" id="vLik">-</p>
+        </div>
+        <span class="badge" id="bLik">-</span>
+      </div>
+      <div class="ratio-card" id="boxSol">
+        <div>
+          <div class="label-xs">Solvabilitas (DAR)</div>
+          <p class="val-lg" id="vSol">-</p>
+        </div>
+        <span class="badge" id="bSol">-</span>
+      </div>
+      <div class="ratio-card" id="boxRen">
+        <div>
+          <div class="label-xs">Rentabilitas (NPM)</div>
+          <p class="val-lg" id="vRen">-</p>
+        </div>
+        <span class="badge" id="bRen">-</span>
+      </div>
+      <div class="ratio-card" id="boxNpl">
+        <div>
+          <div class="label-xs">Rasio NPL (Resiko Kredit)</div>
+          <p class="val-lg" id="vNpl">-</p>
+        </div>
+        <span class="badge" id="bNpl">-</span>
+      </div>
+
+      <!-- 4. GRAFIK TREN PENDAPATAN -->
+      <div class="section-title">Tren Pendapatan Bruto</div>
+      <div class="chart-card">
+        <div class="chart-wrap">
+          <canvas id="chartPendapatan"></canvas>
+        </div>
+      </div>
+
+      <p class="footnote">*Estimasi SHU &amp; ROI dipotong cadangan biaya RAT proporsional.</p>
+    </div>
+  </div>
+
+  <script>
+    // === GANTI DENGAN URL WEB APP APPS SCRIPT ANDA ===
+    const API_URL = "GANTI_DENGAN_URL_APPS_SCRIPT_ANDA/exec";
+    // ==================================================
+
+    let chartInstance = null;
+
+    function fmtRp(val) {
+      return 'Rp ' + new Intl.NumberFormat('id-ID').format(Math.round(val || 0));
+    }
+
+    function fmtShort(val) {
+      const abs = Math.abs(val || 0);
+      let s = '';
+      if (abs >= 1e9) s = (abs / 1e9).toFixed(2) + ' M';
+      else if (abs >= 1e6) s = (abs / 1e6).toFixed(1) + ' Jt';
+      else if (abs >= 1e3) s = (abs / 1e3).toFixed(0) + ' Rb';
+      else s = new Intl.NumberFormat('id-ID').format(abs);
+      return (val < 0 && s !== '0') ? '-' + s : s;
+    }
+
+    function setRatio(boxId, valId, badgeId, val, label, status) {
+      document.getElementById(valId).textContent = val + '%';
+      const badge = document.getElementById(badgeId);
+      const box = document.getElementById(boxId);
+      badge.textContent = label;
+      box.classList.remove('ratio-good', 'ratio-warning', 'ratio-bad');
+      badge.classList.remove('bg-good', 'bg-warn', 'bg-bad');
+      if (status === 'good') { box.classList.add('ratio-good'); badge.classList.add('bg-good'); }
+      else if (status === 'warn') { box.classList.add('ratio-warning'); badge.classList.add('bg-warn'); }
+      else { box.classList.add('ratio-bad'); badge.classList.add('bg-bad'); }
+    }
+
+    async function loadPerformance() {
+      const loading = document.getElementById('loadingBox');
+      const errBox = document.getElementById('errorBox');
+      const content = document.getElementById('contentBox');
+      loading.classList.remove('hidden');
+      errBox.classList.add('hidden');
+      content.classList.add('hidden');
+
+      try {
+        const res = await fetch(`${API_URL}?action=getPerformance&_t=${Date.now()}`);
+        const data = await res.json();
+        if (!data || !data.stats) throw new Error('Data tidak valid');
+
+        const k = data.stats.k;
+        const shu = Number(data.stats.shu) || 0;
+        const biayaRAT = Number(data.biayaRAT) || 22000000;
+        const nplPct = Number(data.npl?.persen_npl) || 0;
+
+        // Indikator Usaha
+        const modalSendiri = Math.max(0, (k.total_aset || 0) - (k.hutang_lancar || 0));
+        const modalLuar = k.hutang_lancar || 0;
+        const totalModal = k.total_aset || 0;
+        const penyaluran = (data.charts?.piePencairan || []).reduce((a, b) => a + (Number(b.value) || 0), 0);
+        const volumeUsaha = (k.pendapatan || 0) + penyaluran;
+
+        document.getElementById('vModalSendiri').textContent = fmtShort(modalSendiri);
+        document.getElementById('vModalLuar').textContent = fmtShort(modalLuar);
+        document.getElementById('vTotalModal').textContent = fmtShort(totalModal);
+        document.getElementById('vVolumeUsaha').textContent = fmtShort(volumeUsaha);
+        document.getElementById('vShu').textContent = fmtRp(shu);
+
+        // Daya Tarik Investasi (YTD)
+        const bulanBerjalan = new Date().getMonth() + 1;
+        const shuNetto = shu > 0 ? Math.max(0, shu - (biayaRAT / 12) * bulanBerjalan) : 0;
+        const jasaModal = shuNetto * 0.50;
+        const jasaUsaha = shuNetto * 0.28;
+        const roi = (jasaModal > 0 && (k.simpanan || 0) > 0) ? ((jasaModal / k.simpanan) * 100).toFixed(2) : '0.00';
+
+        document.getElementById('vJasaModal').textContent = fmtRp(jasaModal);
+        document.getElementById('vJasaUsaha').textContent = fmtRp(jasaUsaha);
+        document.getElementById('vRoiSub').textContent = `ROI Berjalan (YTD): ${roi}%`;
+
+        // Rasio Kesehatan
+        const lik = modalLuar > 0 ? ((k.harta_lancar / modalLuar) * 100).toFixed(1) : '0.0';
+        const likNum = Number(lik);
+        setRatio('boxLik', 'vLik', 'bLik', lik,
+          likNum >= 200 ? 'Sangat Sehat' : likNum >= 150 ? 'Sehat' : likNum >= 100 ? 'Cukup' : 'Kurang',
+          likNum >= 150 ? 'good' : likNum >= 100 ? 'warn' : 'bad');
+
+        const sol = totalModal > 0 ? ((modalLuar / totalModal) * 100).toFixed(1) : '0.0';
+        const solNum = Number(sol);
+        setRatio('boxSol', 'vSol', 'bSol', sol,
+          solNum <= 40 ? 'Sangat Sehat' : solNum <= 60 ? 'Sehat' : 'Waspada',
+          solNum <= 60 ? 'good' : 'bad');
+
+        const ren = (k.pendapatan || 0) > 0 ? ((shu / k.pendapatan) * 100).toFixed(1) : '0.0';
+        const renNum = Number(ren);
+        setRatio('boxRen', 'vRen', 'bRen', ren,
+          renNum >= 10 ? 'Sangat Profitable' : renNum >= 5 ? 'Baik' : 'Cukup',
+          renNum >= 5 ? 'good' : 'warn');
+
+        setRatio('boxNpl', 'vNpl', 'bNpl', nplPct.toFixed(2),
+          nplPct < 5 ? 'Sehat (< 5%)' : 'Waspada (> 5%)',
+          nplPct < 5 ? 'good' : 'warn');
+
+        // Grafik Pendapatan 2 Tahun Terakhir
+        const currY = data.charts.currentYear;
+        const prevY = data.charts.pastYear1;
+        const labels = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+        if (chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(document.getElementById('chartPendapatan'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: `Thn ${currY}`,
+                data: data.charts.multiYearIncome[currY] || [],
+                borderColor: '#16a34a',
+                backgroundColor: 'rgba(22,163,74,0.1)',
+                borderWidth: 2.5,
+                fill: true,
+                tension: 0.3
+              },
+              {
+                label: `Thn ${prevY}`,
+                data: data.charts.multiYearIncome[prevY] || [],
+                borderColor: '#0d6efd',
+                borderDash: [4, 4],
+                borderWidth: 2,
+                fill: false,
+                tension: 0.3
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 11 } } } },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { callback: v => v >= 1e6 ? (v / 1e6).toFixed(0) + 'Jt' : v }
+              }
+            }
+          }
+        });
+
+        const tgl = new Date(data.updated_at).toLocaleString('id-ID', {
+          day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+        document.getElementById('lastUpdate').textContent = `Update: ${tgl}`;
+
+        loading.classList.add('hidden');
+        content.classList.remove('hidden');
+      } catch (e) {
+        loading.classList.add('hidden');
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    loadPerformance();
+  </script>
+</body>
+</html>
