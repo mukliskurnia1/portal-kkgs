@@ -80,7 +80,7 @@
     /* JUDUL MENU */
     .section-title { font-size: 15px; font-weight: 700; margin: 10px 0 12px; color: #1e293b; }
 
-    /* GRID 4 MENU UTAMA (2x2) + INFO SHU FULL WIDTH */
+    /* GRID 6 MENU UTAMA (2x3) */
     .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .menu-card {
       background: #fff;
@@ -99,13 +99,6 @@
       cursor: pointer;
     }
     .menu-card:active { transform: scale(0.97); }
-    .menu-card.full-width {
-      grid-column: span 2;
-      flex-direction: row;
-      justify-content: center;
-      padding: 16px 20px;
-      gap: 12px;
-    }
     .menu-icon {
       width: 48px;
       height: 48px;
@@ -120,6 +113,7 @@
     .icon-profil { background: #dcfce7; color: #16a34a; }
     .icon-pengajuan { background: #fef3c7; color: #d97706; }
     .icon-shu { background: #ccfbf1; color: #0f766e; }
+    .icon-performa { background: #fce7f3; color: #db2777; }
 
     .menu-label { font-size: 14px; font-weight: 600; }
 
@@ -212,10 +206,16 @@
         <div class="menu-label">Pengajuan</div>
       </a>
 
-      <!-- 5. INFO SHU (FULL WIDTH) -->
-      <a href="shu.html" class="menu-card full-width">
+      <!-- 5. INFO SHU -->
+      <a href="shu.html" class="menu-card">
         <div class="menu-icon icon-shu">🎁</div>
         <div class="menu-label">Info SHU &amp; THR</div>
+      </a>
+
+      <!-- 6. PERFORMA -->
+      <a href="performance.html" class="menu-card">
+        <div class="menu-icon icon-performa">📈</div>
+        <div class="menu-label">Performa</div>
       </a>
     </div>
 
