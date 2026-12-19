@@ -23,18 +23,6 @@
       box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
       text-align: center;
     }
-    .logo-box {
-      width: 68px;
-      height: 68px;
-      margin: 0 auto 14px;
-      border-radius: 16px;
-      background: #e3f2fd;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 32px;
-      color: #0d47a1;
-    }
     h2 {
       font-size: 20px;
       color: #1f2937;
@@ -50,6 +38,7 @@
     .input-group {
       margin-bottom: 14px;
       text-align: left;
+      position: relative;
     }
     .input-group input {
       width: 100%;
@@ -64,10 +53,27 @@
       border-color: #0d47a1;
       box-shadow: 0 0 0 3px rgba(13, 71, 161, 0.12);
     }
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #4b5563;
+      margin: 4px 0 14px;
+      text-align: left;
+      cursor: pointer;
+      user-select: none;
+    }
+    .remember-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #0d47a1;
+      cursor: pointer;
+    }
     button.btn-login {
       width: 100%;
       padding: 13px;
-      margin-top: 6px;
+      margin-top: 4px;
       background: #0d47a1;
       color: #ffffff;
       border: none;
@@ -97,26 +103,79 @@
     <h2>LOGIN ANGGOTA</h2>
     <p class="subtitle">Koperasi Karyawan Griya Sumedang</p>
 
-    <div class="input-group">
-      <input type="number" id="nik" placeholder="Masukkan NIK KTP" inputmode="numeric">
-    </div>
-    <div class="input-group">
-      <input type="password" id="password" placeholder="Password (default: 123456)">
-    </div>
+    <form id="loginForm" autocomplete="on" onsubmit="event.preventDefault(); kirimLogin();">
+      <div class="input-group">
+        <input
+          type="text"
+          id="nik"
+          name="username"
+          placeholder="Masukkan NIK KTP"
+          inputmode="numeric"
+          autocomplete="username"
+          list="historyNik"
+        >
+        <datalist id="historyNik"></datalist>
+      </div>
+      <div class="input-group">
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="Password (default: 123456)"
+          autocomplete="current-password"
+        >
+      </div>
 
-    <button class="btn-login" onclick="kirimLogin()">MASUK</button>
+      <label class="remember-row" for="rememberMe">
+        <input type="checkbox" id="rememberMe" checked>
+        <span>Ingat NIK &amp; Password di HP ini</span>
+      </label>
+
+      <button type="submit" class="btn-login">MASUK</button>
+    </form>
+
     <div class="error-msg" id="errorMsg"></div>
   </div>
 
 <script>
-    // GANTI dengan URL Web App Google Apps Script Anda (hasil Deploy -> Web app)
     const API_URL = "https://script.google.com/macros/s/AKfycbyQM6PKXwB_AnzKwrn8auqjdWmAsh8Z_PyW_ZL48yrx2i3bx3dcdiAMs1D8dKkZL4V2/exec";
 
+    // Muat otomatis NIK, Password & History saat halaman login dibuka
+    (function loadSavedLogin() {
+      const savedNik = localStorage.getItem("kkgs_saved_nik");
+      const savedPass = localStorage.getItem("kkgs_saved_pass");
+      if (savedNik) document.getElementById("nik").value = savedNik;
+      if (savedPass) document.getElementById("password").value = savedPass;
+
+      try {
+        const history = JSON.parse(localStorage.getItem("kkgs_history_nik") || "[]");
+        const dl = document.getElementById("historyNik");
+        dl.innerHTML = history.map(n => `<option value="${n}"></option>`).join("");
+      } catch (e) {}
+    })();
+
+    function simpanKredensial(nik, pass) {
+      const isRemember = document.getElementById("rememberMe").checked;
+      if (isRemember) {
+        localStorage.setItem("kkgs_saved_nik", nik);
+        localStorage.setItem("kkgs_saved_pass", pass);
+      } else {
+        localStorage.removeItem("kkgs_saved_nik");
+        localStorage.removeItem("kkgs_saved_pass");
+      }
+
+      try {
+        let history = JSON.parse(localStorage.getItem("kkgs_history_nik") || "[]");
+        history = [nik, ...history.filter(n => n !== nik)].slice(0, 5);
+        localStorage.setItem("kkgs_history_nik", JSON.stringify(history));
+      } catch (e) {}
+    }
+
     async function kirimLogin() {
-      const nik = document.getElementById('nik').value.trim();
-      const pass = document.getElementById('password').value.trim();
-      const err = document.getElementById('errorMsg');
-      const btn = document.querySelector('.btn-login');
+      const nik = document.getElementById("nik").value.trim();
+      const pass = document.getElementById("password").value.trim();
+      const err = document.getElementById("errorMsg");
+      const btn = document.querySelector(".btn-login");
 
       if (!nik || !pass) {
         err.textContent = "NIK dan Password wajib diisi!";
@@ -141,11 +200,9 @@
         const result = await res.json();
 
         if (result.status === "sukses") {
-          // Simpan data sesi anggota
+          simpanKredensial(nik, pass);
           localStorage.setItem("kkgs_user", JSON.stringify(result.data));
-          
-          // Pindah ke halaman Home / Dashboard
-          window.location.href = "home.html";
+          window.location.replace("home.html");
         } else {
           err.textContent = result.message || "Login gagal!";
         }
