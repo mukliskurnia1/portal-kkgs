@@ -280,10 +280,11 @@
       goSlide((currentSlide + 1) % totalSlides);
     }, 4000);
 
-    // === LOGIKA LOGOUT ===
+    // === LOGIKA LOGOUT (HANYA HAPUS SESI LOGIN, NIK & PASSWORD TERSIMPAN TETAP AMAN) ===
     function handleLogout() {
       if (confirm('Yakin ingin keluar dari akun?')) {
-        localStorage.clear();
+        const keysToRemove = ['kkgs_user', 'user', 'userData', 'anggota', 'loginUser', 'sessionUser', 'nama', 'namaAnggota', 'nama_anggota', 'userName', 'noAnggota', 'no_anggota', 'idAnggota', 'id'];
+        keysToRemove.forEach(k => localStorage.removeItem(k));
         sessionStorage.clear();
         window.location.replace('login.html');
       }
