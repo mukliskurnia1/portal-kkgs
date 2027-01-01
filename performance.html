@@ -274,9 +274,9 @@
       </div>
       <div class="kpi-grid">
         <div class="kpi-card highlight full">
-          <div class="kpi-label" id="shuLabel">Estimasi SHU Berjalan (Bersih RAT)</div>
+          <div class="kpi-label" id="shuLabel">SHU Berjalan</div>
           <div class="kpi-value" id="valSHU">Rp 0</div>
-          <div class="kpi-note" id="noteSHU">Pendapatan - Biaya - Prorasi RAT</div>
+          <div class="kpi-note" id="noteSHU">Pendapatan − Biaya</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Pendapatan Bruto</div>
@@ -429,11 +429,9 @@
       const k = rootStats.k || rootStats || {};
       const npl = data.npl || {};
       const charts = data.charts || {};
-      const biayaRAT = Number(data.biayaRAT) || 0;
 
       const now = new Date();
       const isPastYear = selectedYear < now.getFullYear();
-      const bulanBerjalan = isPastYear ? 12 : (now.getMonth() + 1);
       const currM = isPastYear ? 11 : now.getMonth();
 
       // Update info waktu & sumber
@@ -459,18 +457,16 @@
       const totalPiutang = Number(k.piutang) || Number(npl.total_piutang) || 0;
       const totalSimpanan = Number(k.simpanan) || Number(k.totalSimpanan) || 0;
 
-      const shuKotor = (rootStats.shu !== undefined && rootStats.shu !== null)
+      const shuBerjalan = (rootStats.shu !== undefined && rootStats.shu !== null)
         ? Number(rootStats.shu)
         : (pendapatan - biaya);
-      const prorasiRAT = shuKotor > 0 ? (biayaRAT / 12) * bulanBerjalan : 0;
-      const shuBersih = shuKotor > 0 ? (shuKotor - prorasiRAT) : 0;
 
       document.getElementById('shuLabel').textContent = isPastYear
-        ? `SHU Tahun ${selectedYear} (Setelah RAT)`
-        : 'Estimasi SHU Berjalan (Prorasi RAT)';
-      document.getElementById('valSHU').textContent = formatRp(shuBersih);
+        ? `SHU Tahun ${selectedYear} (Sebelum Pembagian)`
+        : `SHU Berjalan Tahun ${selectedYear}`;
+      document.getElementById('valSHU').textContent = formatRp(shuBerjalan);
       document.getElementById('noteSHU').textContent =
-        `SHU Kotor: ${formatRp(shuKotor)} | Prorasi RAT (${bulanBerjalan}/12 bln): ${formatRp(prorasiRAT)}`;
+        `Pendapatan ${formatRp(pendapatan)} − Biaya ${formatRp(biaya)}`;
 
       document.getElementById('valPendapatan').textContent = formatRp(pendapatan);
       document.getElementById('valBiaya').textContent = formatRp(biaya);
@@ -495,8 +491,8 @@
         badgeNPL.textContent = 'Tinggi';
       }
 
-      // BOPO
-      const bopo = pendapatan > 0 ? ((biaya + prorasiRAT) / pendapatan) * 100 : 0;
+      // BOPO (Biaya / Pendapatan)
+      const bopo = pendapatan > 0 ? (biaya / pendapatan) * 100 : 0;
       document.getElementById('valBOPO').textContent = bopo.toFixed(1) + '%';
       const badgeBOPO = document.getElementById('badgeBOPO');
       if (bopo <= 70) {
