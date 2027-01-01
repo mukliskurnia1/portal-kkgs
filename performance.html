@@ -98,6 +98,10 @@
       border-radius: 999px;
       margin-bottom: 12px;
     }
+    .badge-source.arsip {
+      background: #fef3c7;
+      color: #92400e;
+    }
     .section-title {
       font-size: 13px;
       font-weight: 800;
@@ -355,7 +359,6 @@
     let expenseChartInstance = null;
     let dropdownInitialized = false;
 
-    // Inisialisasi default tahun berjalan di dropdown
     (function initDefaultYear() {
       const sel = document.getElementById('tahunSelect');
       const nowYear = new Date().getFullYear();
@@ -409,7 +412,7 @@
         const data = await res.json();
         if (data.status !== 'ok') throw new Error(data.message || 'Respon server tidak valid');
 
-        if (!dropdownInitialized && data.availableYears) {
+        if (!dropdownInitialized && Array.isArray(data.availableYears) && data.availableYears.length > 0) {
           populateYears(data.availableYears, data.tahun || selectedYear);
         }
 
@@ -422,7 +425,9 @@
     }
 
     function renderPerformance(data, selectedYear) {
-      const stats = data.stats || {};
+      const rootStats = data.stats || {};
+      // Ambil objek keuangan k dari getDashboardStats()
+      const k = rootStats.k || rootStats || {};
       const npl = data.npl || {};
       const charts = data.charts || {};
       const biayaRAT = Number(data.biayaRAT) || 0;
@@ -435,32 +440,45 @@
       // Update info waktu & sumber
       const tglUpdate = data.updated_at ? new Date(data.updated_at).toLocaleString('id-ID') : '-';
       document.getElementById('updatedText').textContent = 'Update: ' + tglUpdate;
-      document.getElementById('sourceBadge').textContent = isPastYear
-        ? `Arsip Tahun ${selectedYear} (Full Year)`
-        : `Data Aktif Tahun ${selectedYear}`;
+
+      const badgeSrc = document.getElementById('sourceBadge');
+      const sumberTxt = rootStats.sumber || (isPastYear ? `ARSIP (arsip_jurnal_${selectedYear})` : `JURNAL AKTIF`);
+      badgeSrc.textContent = `${sumberTxt} — Tahun ${selectedYear}`;
+      badgeSrc.className = 'badge-source' + (sumberTxt.includes('ARSIP') ? ' arsip' : '');
+
       document.getElementById('periodeLabel').textContent = isPastYear
         ? `Jan - Des ${selectedYear}`
         : `s/d ${BULAN[currM]} ${selectedYear}`;
 
-      // Hitung metrik keuangan
-      const pendapatan = Number(stats.pendapatan) || 0;
-      const biaya = Number(stats.biaya) || 0;
+      // Hitung metrik keuangan dari stats.k
+      const pendapatan = Number(k.pendapatan) || 0;
+      const biaya = Number(k.biaya) || 0;
+      const kasTunai = Number(k.kas_tunai) || 0;
+      const bank = Number(k.bank) || 0;
+      const kasBank = kasTunai + bank || Number(k.kasBank) || 0;
+      const totalAset = Number(k.total_aset) || Number(k.totalAset) || 0;
+      const totalPiutang = Number(k.piutang) || Number(npl.total_piutang) || 0;
+      const totalSimpanan = Number(k.simpanan) || Number(k.totalSimpanan) || 0;
+
       const prorasiRAT = (biayaRAT / 12) * bulanBerjalan;
-      const shuBersih = pendapatan - biaya - prorasiRAT;
+      const shuKotor = (rootStats.shu !== undefined && rootStats.shu !== null)
+        ? Number(rootStats.shu)
+        : (pendapatan - biaya);
+      const shuBersih = shuKotor - prorasiRAT;
 
       document.getElementById('shuLabel').textContent = isPastYear
         ? `SHU Tahun ${selectedYear} (Setelah RAT)`
         : 'Estimasi SHU Berjalan (Prorasi RAT)';
       document.getElementById('valSHU').textContent = formatRp(shuBersih);
       document.getElementById('noteSHU').textContent =
-        `Prorasi RAT (${bulanBerjalan}/12 bln): ${formatRp(prorasiRAT)}`;
+        `SHU Kotor: ${formatRp(shuKotor)} | Prorasi RAT (${bulanBerjalan}/12 bln): ${formatRp(prorasiRAT)}`;
 
       document.getElementById('valPendapatan').textContent = formatRp(pendapatan);
       document.getElementById('valBiaya').textContent = formatRp(biaya);
-      document.getElementById('valAset').textContent = formatRp(stats.totalAset || stats.aset || 0);
-      document.getElementById('valKas').textContent = formatRp(stats.kasBank || stats.kas || 0);
-      document.getElementById('valPiutang').textContent = formatRp(stats.totalPiutang || npl.total_piutang || 0);
-      document.getElementById('valSimpanan').textContent = formatRp(stats.totalSimpanan || stats.simpanan || 0);
+      document.getElementById('valAset').textContent = formatRp(totalAset);
+      document.getElementById('valKas').textContent = formatRp(kasBank);
+      document.getElementById('valPiutang').textContent = formatRp(totalPiutang);
+      document.getElementById('valSimpanan').textContent = formatRp(totalSimpanan);
 
       // NPL (selalu posisi piutang aktif terbaru)
       const pctNPL = Number(npl.persen_npl) || 0;
