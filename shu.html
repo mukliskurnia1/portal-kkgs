@@ -7,123 +7,116 @@
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { margin: 0; padding: 16px; background: #f4f6f9; color: #1e293b; }
-    .container { max-width: 600px; margin: 0 auto; }
+    .container { max-width: 600px; margin: 0 auto; padding-bottom: 24px; }
 
     /* HEADER ATAS */
-    .top-bar {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
+    .top-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
     .back-btn {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      width: 40px;
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      color: #0f172a;
-      font-size: 18px;
-      font-weight: bold;
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+      width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+      text-decoration: none; color: #0f172a; font-size: 18px; font-weight: bold;
       box-shadow: 0 2px 6px rgba(0,0,0,0.04);
     }
     .page-title { margin: 0; font-size: 19px; font-weight: 700; color: #0f172a; }
     .page-subtitle { margin: 2px 0 0; font-size: 12px; color: #64748b; }
 
-    /* KARTU STATUS OFF (BELUM FINAL) */
-    .status-card {
-      background: #fff;
-      border-radius: 16px;
-      padding: 32px 20px;
-      text-align: center;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-      border: 1px solid #e2e8f0;
-      margin-top: 10px;
+    /* KARTU FORM ASPIRASI RAT */
+    .card {
+      background: #fff; border-radius: 16px; padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;
+      margin-bottom: 16px;
     }
+    .card-title { margin: 0 0 6px; font-size: 17px; font-weight: 700; color: #0f172a; }
+    .card-desc { margin: 0 0 16px; font-size: 13px; color: #64748b; line-height: 1.5; }
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    .form-label span { font-weight: 400; color: #94a3b8; font-size: 11.5px; }
+    textarea {
+      width: 100%; min-height: 76px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid #cbd5e1; font-size: 13.5px; resize: vertical; color: #0f172a;
+      background: #f8fafc;
+    }
+    textarea:focus { outline: none; border-color: #0d6efd; background: #fff; }
+
+    /* RATING BINTANG 5 */
+    .stars { display: flex; gap: 8px; justify-content: center; margin: 6px 0 4px; }
+    .star {
+      font-size: 34px; color: #cbd5e1; cursor: pointer;
+      transition: transform 0.12s ease, color 0.12s ease; user-select: none;
+    }
+    .star.active { color: #f59e0b; }
+    .star:active { transform: scale(1.15); }
+    .rating-text { text-align: center; font-size: 12px; color: #64748b; min-height: 16px; }
+
+    /* TOMBOL */
+    .btn-primary {
+      display: block; width: 100%; padding: 13px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, #0d6efd, #0a58ca); color: #fff;
+      text-decoration: none; border-radius: 12px; font-size: 14px; font-weight: 700;
+      text-align: center; box-shadow: 0 4px 10px rgba(13, 110, 253, 0.25);
+    }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-skip {
+      display: block; width: 100%; padding: 11px; margin-top: 8px; border: none;
+      background: transparent; color: #64748b; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-align: center;
+    }
+    .btn-skip:hover { color: #0f172a; text-decoration: underline; }
+    .btn-home {
+      display: block; width: 100%; padding: 13px;
+      background: linear-gradient(135deg, #0d6efd, #0a58ca); color: #fff;
+      text-decoration: none; border-radius: 12px; font-size: 14px; font-weight: 700;
+      text-align: center; box-shadow: 0 4px 10px rgba(13, 110, 253, 0.25);
+    }
+
+    /* STATUS OFF */
+    .status-card { text-align: center; padding: 30px 20px; }
     .status-icon {
-      width: 72px;
-      height: 72px;
-      background: #fef3c7;
-      color: #d97706;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 34px;
-      margin: 0 auto 16px;
-    }
-    .status-title {
-      font-size: 18px;
-      font-weight: 700;
-      color: #0f172a;
-      margin: 0 0 8px;
-    }
-    .status-desc {
-      font-size: 13.5px;
-      color: #64748b;
-      line-height: 1.55;
-      margin: 0 0 22px;
+      width: 68px; height: 68px; background: #fef3c7; color: #d97706; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 32px;
+      margin: 0 auto 14px;
     }
     .badge-tahun {
-      display: inline-block;
-      background: #e0f2fe;
-      color: #0369a1;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin-bottom: 16px;
-    }
-    .btn-home {
-      display: inline-block;
-      width: 100%;
-      padding: 13px;
-      background: linear-gradient(135deg, #0d6efd, #0a58ca);
-      color: #fff;
-      text-decoration: none;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 700;
-      box-shadow: 0 4px 10px rgba(13, 110, 253, 0.25);
+      display: inline-block; background: #e0f2fe; color: #0369a1;
+      font-size: 12px; font-weight: 700; padding: 5px 14px; border-radius: 999px; margin-bottom: 12px;
     }
 
-    /* KARTU STATUS ON (TAMPILAN SAAT SHU SUDAH FINAL) */
+    /* HERO SHU */
     .shu-hero {
-      background: linear-gradient(135deg, #0f766e, #115e59);
-      color: #fff;
-      border-radius: 16px;
-      padding: 22px 20px;
-      margin-bottom: 16px;
+      background: linear-gradient(135deg, #0f766e, #115e59); color: #fff;
+      border-radius: 16px; padding: 22px 20px; margin-bottom: 16px; text-align: center;
       box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
     }
-    .shu-hero p { margin: 0; font-size: 13px; opacity: 0.9; }
-    .shu-hero h3 { margin: 6px 0 0; font-size: 26px; font-weight: 800; }
+    .shu-hero p { margin: 0; font-size: 14px; line-height: 1.45; opacity: 0.95; }
+    .shu-hero h3 { margin: 8px 0 0; font-size: 28px; font-weight: 800; letter-spacing: 0.3px; }
 
-    .detail-card {
-      background: #fff;
-      border-radius: 14px;
-      padding: 16px;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-      margin-bottom: 16px;
+    /* TABEL PERBANDINGAN */
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .compare-table th {
+      background: #f1f5f9; color: #334155; font-weight: 700; padding: 10px 8px;
+      text-align: right; border-bottom: 2px solid #cbd5e1;
     }
-    .detail-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 10px 0;
-      border-bottom: 1px solid #f1f5f9;
-      font-size: 14px;
+    .compare-table th:first-child { text-align: left; }
+    .compare-table td {
+      padding: 11px 8px; border-bottom: 1px solid #f1f5f9; text-align: right;
+      font-variant-numeric: tabular-nums;
     }
-    .detail-row:last-child { border-bottom: none; }
-    .detail-label { color: #64748b; }
-    .detail-value { font-weight: 700; color: #0f172a; }
-    .text-green { color: #16a34a; }
-    .text-blue { color: #0284c7; }
-    .hidden { display: none; }
+    .compare-table td:first-child { text-align: left; color: #475569; font-weight: 600; }
+    .compare-table tr.row-total td {
+      background: #f8fafc; font-weight: 800; color: #0f172a;
+      border-top: 2px solid #cbd5e1; border-bottom: 1px solid #e2e8f0;
+    }
+    .compare-table tr.row-growth td {
+      background: #f0fdf4; font-weight: 700; color: #166534; border-bottom: none;
+    }
+    .note-empty {
+      font-size: 11.5px; color: #64748b; margin: 10px 0 0; line-height: 1.45;
+    }
+    .toast-ok {
+      background: #dcfce7; color: #166534; font-size: 12.5px; font-weight: 600;
+      padding: 9px 12px; border-radius: 10px; margin-bottom: 12px; text-align: center;
+    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -133,86 +126,270 @@
     <div class="top-bar">
       <a href="home.html" class="back-btn">←</a>
       <div>
-        <h2 class="page-title">Informasi SHU & THR</h2>
+        <h2 class="page-title">Informasi SHU & Aspirasi RAT</h2>
         <p class="page-subtitle" id="userLabel">Koperasi Karyawan Griya Sumedang</p>
       </div>
     </div>
 
-    <!-- TAMPILAN SAAT STATUS = "OFF" -->
-    <div id="panelOff" class="status-card hidden">
+    <!-- LANGKAH 1: FORM ASPIRASI, KRITIK, SARAN & RATING BINTANG 5 -->
+    <div id="panelAspirasi" class="card">
+      <div class="badge-tahun" id="badgeTahunForm">RAT Tahun Buku 2026</div>
+      <h3 class="card-title">Sampaikan Aspirasi untuk RAT</h3>
+      <p class="card-desc">
+        Sebelum melihat rincian nilai SHU, mohon kesediaan Anda menyampaikan pertanyaan, kritik, saran, serta penilaian pelayanan pengurus untuk dibahas bersama saat RAT. <b>Semua kolom bersifat opsional (boleh dikosongkan).</b>
+      </p>
+
+      <div class="form-group">
+        <label class="form-label">Penilaian Pelayanan Koperasi <span>(opsional)</span></label>
+        <div class="stars" id="starContainer">
+          <span class="star" data-val="1">★</span>
+          <span class="star" data-val="2">★</span>
+          <span class="star" data-val="3">★</span>
+          <span class="star" data-val="4">★</span>
+          <span class="star" data-val="5">★</span>
+        </div>
+        <div class="rating-text" id="ratingText">Belum dipilih</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="inpPertanyaan">Pertanyaan untuk RAT <span>(opsional)</span></label>
+        <textarea id="inpPertanyaan" placeholder="Tulis pertanyaan yang ingin dibahas di RAT..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="inpKritik">Kritik <span>(opsional)</span></label>
+        <textarea id="inpKritik" placeholder="Tulis kritik membangun untuk koperasi..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="inpSaran">Saran <span>(opsional)</span></label>
+        <textarea id="inpSaran" placeholder="Tulis saran atau usulan program ke depan..."></textarea>
+      </div>
+
+      <button id="btnKirim" class="btn-primary" onclick="kirimAspirasi()">
+        Kirim & Lihat Nilai SHU
+      </button>
+      <button class="btn-skip" onclick="bukaPanelSHU(false)">
+        Lewati & Langsung Lihat Nilai SHU →
+      </button>
+    </div>
+
+    <!-- LANGKAH 2A: STATUS OFF (BELUM FINAL) -->
+    <div id="panelOff" class="card status-card hidden">
+      <div id="toastOff" class="toast-ok hidden">Terima kasih, aspirasi Anda sudah tersimpan.</div>
       <div class="status-icon">⏳</div>
       <div class="badge-tahun" id="badgeTahunOff">Tahun Buku 2026</div>
-      <h3 class="status-title">SHU Belum Dapat Ditampilkan</h3>
-      <p class="status-desc" id="pesanOff">
-        Mohon maaf, nilai Sisa Hasil Usaha (SHU) saat ini belum final karena masih menunggu proses tutup buku akhir tahun (31 Desember 2026) dan perhitungan oleh pengurus.<br><br>
+      <h3 class="card-title">SHU Belum Dapat Ditampilkan</h3>
+      <p class="card-desc">
+        Mohon maaf, nilai Sisa Hasil Usaha (SHU) saat ini belum final karena masih menunggu proses tutup buku akhir tahun dan perhitungan oleh pengurus.<br><br>
         Silakan cek kembali setelah pengumuman resmi dibagikan.
       </p>
       <a href="home.html" class="btn-home">Kembali ke Beranda</a>
     </div>
 
-    <!-- TAMPILAN SAAT STATUS = "ON" -->
+    <!-- LANGKAH 2B: STATUS ON (TAMPILAN NILAI SHU + PERBANDINGAN) -->
     <div id="panelOn" class="hidden">
+      <div id="toastOn" class="toast-ok hidden">Terima kasih, aspirasi Anda sudah tersimpan.</div>
+
       <div class="shu-hero">
-        <p id="judulTahunOn">Total Hak SHU Tahun 2026</p>
-        <h3 id="valTotal">Rp 0</h3>
+        <p id="kalimatSHU">Alhamdulillah, nilai SHU tahun ini sebesar</p>
+        <h3 id="valTotalHero">Memuat...</h3>
       </div>
 
-      <div class="detail-card">
-        <div class="detail-row">
-          <span class="detail-label">Jasa Modal (Simpanan)</span>
-          <span class="detail-value" id="valModal">Rp 0</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">Jasa Usaha (Pinjaman)</span>
-          <span class="detail-value" id="valUsaha">Rp 0</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">Potongan / Pencairan THR</span>
-          <span class="detail-value text-green" id="valThr">Rp 0</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">Sisa SHU Tunai</span>
-          <span class="detail-value text-blue" id="valSisa">Rp 0</span>
-        </div>
+      <div class="card" style="padding: 14px;">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Komponen</th>
+              <th id="thTahunIni">2026</th>
+              <th id="thTahunLalu">2025</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Jasa Modal</td>
+              <td id="valModalIni">-</td>
+              <td id="valModalLalu">-</td>
+            </tr>
+            <tr>
+              <td>Jasa Usaha</td>
+              <td id="valUsahaIni">-</td>
+              <td id="valUsahaLalu">-</td>
+            </tr>
+            <tr class="row-total">
+              <td>Total Hak SHU</td>
+              <td id="valTotalIni">-</td>
+              <td id="valTotalLalu">-</td>
+            </tr>
+            <tr class="row-growth">
+              <td>Persentase Kenaikan</td>
+              <td colspan="2" id="valGrowth" style="text-align:right;">-</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note-empty" id="noteDataLalu">
+          *Data pembanding tahun sebelumnya akan tampil otomatis setelah arsip tahun lalu tersedia.
+        </p>
       </div>
 
-      <a href="home.html" class="btn-home" style="text-align:center;">Kembali ke Beranda</a>
+      <a href="home.html" class="btn-home">Kembali ke Beranda</a>
     </div>
   </div>
 
   <script>
     // =========================================================
-    // SAKLAR UTAMA SHU:
-    // Ubah menjadi "ON" jika SHU sudah final & siap dilihat anggota
-    // Ubah menjadi "OFF" jika masih dalam proses perhitungan
+    // PENGATURAN UTAMA
     // =========================================================
-    const SHU_STATUS = "OFF";
-    const TAHUN_BUKU = "2026";
+    const SHU_STATUS = "ON"; // Ubah ke "OFF" jika SHU belum siap ditampilkan
+    const TAHUN_BUKU = 2026;
+    const API_URL = "GANTI_DENGAN_URL_WEB_APP_APPS_SCRIPT_ANDA";
     // =========================================================
 
-    // Tampilkan nama & nomor anggota dari localStorage kkgs_user
+    let userInfo = { no_anggota: '', nama_anggota: 'Anggota KKGS' };
+    let selectedRating = 0;
+
+    const ratingLabels = {
+      1: "1/5 - Sangat Kurang",
+      2: "2/5 - Kurang",
+      3: "3/5 - Cukup",
+      4: "4/5 - Baik",
+      5: "5/5 - Sangat Baik"
+    };
+
+    // Load user dari localStorage
     (function loadUser() {
       try {
         const raw = localStorage.getItem('kkgs_user');
         if (raw) {
           const u = JSON.parse(raw);
-          const nama = u.nama_anggota || u.nama || u.name || 'Anggota KKGS';
-          const no = u.no_anggota || u.noAnggota || '-';
-          document.getElementById('userLabel').textContent = `${nama} (${no})`;
+          userInfo.nama_anggota = u.nama_anggota || u.nama || u.name || 'Anggota KKGS';
+          userInfo.no_anggota = u.no_anggota || u.noAnggota || '';
+          document.getElementById('userLabel').textContent = `${userInfo.nama_anggota} (${userInfo.no_anggota || '-'})`;
         }
       } catch (e) {}
     })();
 
-    // Cek saklar ON / OFF
+    // Set label tahun dinamis
+    document.getElementById('badgeTahunForm').textContent = `RAT Tahun Buku ${TAHUN_BUKU}`;
     document.getElementById('badgeTahunOff').textContent = `Tahun Buku ${TAHUN_BUKU}`;
-    document.getElementById('judulTahunOn').textContent = `Total Hak SHU Tahun ${TAHUN_BUKU}`;
+    document.getElementById('thTahunIni').textContent = TAHUN_BUKU;
+    document.getElementById('thTahunLalu').textContent = TAHUN_BUKU - 1;
 
-    if (SHU_STATUS.toUpperCase() === "ON") {
-      document.getElementById('panelOn').classList.remove('hidden');
-      // Nanti saat status sudah ON, bagian fetch data SHU per anggota
-      // dari Apps Script / JSON bisa kita pasang di sini.
-    } else {
-      document.getElementById('panelOff').classList.remove('hidden');
+    // Interaksi Bintang 5
+    document.querySelectorAll('#starContainer .star').forEach(star => {
+      star.addEventListener('click', () => {
+        selectedRating = Number(star.getAttribute('data-val'));
+        document.querySelectorAll('#starContainer .star').forEach(s => {
+          s.classList.toggle('active', Number(s.getAttribute('data-val')) <= selectedRating);
+        });
+        document.getElementById('ratingText').textContent = ratingLabels[selectedRating] || '';
+      });
+    });
+
+    function formatRp(val) {
+      if (val === null || val === undefined || isNaN(val)) return '-';
+      return 'Rp ' + Number(val).toLocaleString('id-ID');
+    }
+
+    async function kirimAspirasi() {
+      const pertanyaan = document.getElementById('inpPertanyaan').value.trim();
+      const kritik = document.getElementById('inpKritik').value.trim();
+      const saran = document.getElementById('inpSaran').value.trim();
+
+      // Jika semua benar-benar kosong, langsung lanjut ke tampilan SHU tanpa menumpuk baris kosong
+      if (!pertanyaan && !kritik && !saran && selectedRating === 0) {
+        bukaPanelSHU(false);
+        return;
+      }
+
+      const btn = document.getElementById('btnKirim');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'simpan_aspirasi_rat',
+            tahun: TAHUN_BUKU,
+            no_anggota: userInfo.no_anggota,
+            nama_anggota: userInfo.nama_anggota,
+            rating: selectedRating,
+            pertanyaan,
+            kritik,
+            saran
+          })
+        });
+        bukaPanelSHU(true);
+      } catch (e) {
+        // Tetap tampilkan SHU agar anggota tidak tertahan jika koneksi lambat
+        bukaPanelSHU(false);
+      }
+    }
+
+    function bukaPanelSHU(showSavedToast) {
+      document.getElementById('panelAspirasi').classList.add('hidden');
+      if (SHU_STATUS.toUpperCase() === 'ON') {
+        document.getElementById('panelOn').classList.remove('hidden');
+        if (showSavedToast) document.getElementById('toastOn').classList.remove('hidden');
+        muatDataSHU();
+      } else {
+        document.getElementById('panelOff').classList.remove('hidden');
+        if (showSavedToast) document.getElementById('toastOff').classList.remove('hidden');
+      }
+    }
+
+    async function muatDataSHU() {
+      if (!userInfo.no_anggota) {
+        document.getElementById('valTotalHero').textContent = 'Silakan login ulang';
+        return;
+      }
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'get_shu_anggota',
+            no_anggota: userInfo.no_anggota,
+            tahun: TAHUN_BUKU
+          })
+        });
+        const json = await res.json();
+        if (json.status !== 'sukses' || !json.data) {
+          document.getElementById('valTotalHero').textContent = 'Gagal memuat data';
+          return;
+        }
+
+        const ini = json.data.tahun_ini;
+        const lalu = json.data.tahun_lalu;
+        const growth = json.data.persen_kenaikan;
+
+        document.getElementById('kalimatSHU').textContent = `Alhamdulillah, nilai SHU tahun ${ini.tahun} sebesar`;
+        document.getElementById('valTotalHero').textContent = formatRp(ini.total);
+
+        document.getElementById('valModalIni').textContent = formatRp(ini.jasa_modal);
+        document.getElementById('valUsahaIni').textContent = formatRp(ini.jasa_usaha);
+        document.getElementById('valTotalIni').textContent = formatRp(ini.total);
+
+        if (lalu) {
+          document.getElementById('valModalLalu').textContent = formatRp(lalu.jasa_modal);
+          document.getElementById('valUsahaLalu').textContent = formatRp(lalu.jasa_usaha);
+          document.getElementById('valTotalLalu').textContent = formatRp(lalu.total);
+          document.getElementById('noteDataLalu').classList.add('hidden');
+        } else {
+          document.getElementById('valModalLalu').textContent = '-';
+          document.getElementById('valUsahaLalu').textContent = '-';
+          document.getElementById('valTotalLalu').textContent = '-';
+        }
+
+        if (growth !== null && growth !== undefined) {
+          const sign = growth >= 0 ? '+' : '';
+          document.getElementById('valGrowth').textContent = `${sign}${growth}%`;
+        } else {
+          document.getElementById('valGrowth').textContent = '-';
+        }
+      } catch (e) {
+        document.getElementById('valTotalHero').textContent = 'Koneksi gagal';
+      }
     }
   </script>
 
