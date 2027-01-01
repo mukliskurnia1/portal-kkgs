@@ -426,7 +426,6 @@
 
     function renderPerformance(data, selectedYear) {
       const rootStats = data.stats || {};
-      // Ambil objek keuangan k dari getDashboardStats()
       const k = rootStats.k || rootStats || {};
       const npl = data.npl || {};
       const charts = data.charts || {};
@@ -460,11 +459,11 @@
       const totalPiutang = Number(k.piutang) || Number(npl.total_piutang) || 0;
       const totalSimpanan = Number(k.simpanan) || Number(k.totalSimpanan) || 0;
 
-      const prorasiRAT = (biayaRAT / 12) * bulanBerjalan;
       const shuKotor = (rootStats.shu !== undefined && rootStats.shu !== null)
         ? Number(rootStats.shu)
         : (pendapatan - biaya);
-      const shuBersih = shuKotor - prorasiRAT;
+      const prorasiRAT = shuKotor > 0 ? (biayaRAT / 12) * bulanBerjalan : 0;
+      const shuBersih = shuKotor > 0 ? (shuKotor - prorasiRAT) : 0;
 
       document.getElementById('shuLabel').textContent = isPastYear
         ? `SHU Tahun ${selectedYear} (Setelah RAT)`
