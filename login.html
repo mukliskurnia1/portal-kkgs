@@ -17,6 +17,63 @@
       background: linear-gradient(135deg, #0d47a1 0%, #1976d2 100%);
       padding: 20px;
     }
+    .install-banner {
+      display: none;
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 999;
+      background: #ffffff;
+      color: #1f2937;
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      border-left: 5px solid #0d47a1;
+      align-items: center;
+      gap: 10px;
+    }
+    .install-banner.show {
+      display: flex;
+    }
+    .install-banner-text {
+      flex: 1;
+      text-align: left;
+      font-size: 12.5px;
+      line-height: 1.35;
+    }
+    .install-banner-text strong {
+      display: block;
+      font-size: 13.5px;
+      color: #0d47a1;
+      margin-bottom: 2px;
+    }
+    .install-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-banner-install {
+      background: #0d47a1;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-banner-close {
+      background: #f3f4f6;
+      color: #4b5563;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .login-card {
       background: #ffffff;
       width: 100%;
@@ -124,6 +181,18 @@
 </head>
 <body>
 
+  <div id="installBanner" class="install-banner" role="region" aria-label="Notifikasi Install Aplikasi">
+    <img src="/logo_kkgs_512.png" alt="KKGS" style="width: 38px; height: 38px; object-fit: contain; flex-shrink: 0;">
+    <div class="install-banner-text">
+      <strong>Pasang Aplikasi KKGS</strong>
+      <span id="installBannerDesc">Tambahkan ikon ke layar HP agar lebih cepat dibuka.</span>
+    </div>
+    <div class="install-banner-actions">
+      <button type="button" id="btnBannerInstall" class="btn-banner-install" style="display: none;">Install</button>
+      <button type="button" id="btnBannerClose" class="btn-banner-close" aria-label="Tutup">✕</button>
+    </div>
+  </div>
+
   <div class="login-card">
     <img src="logo_kkgs_512.png" alt="Logo KKGS" style="width: 90px; height: 90px; object-fit: contain; margin-bottom: 12px;">
     <h2>LOGIN ANGGOTA</h2>
@@ -154,7 +223,7 @@
 
       <label class="remember-row" for="rememberMe">
         <input type="checkbox" id="rememberMe" checked>
-        <span>Ingat NIK di HP ini</span>
+        <span>Ingat NIK &amp; Password di HP ini</span>
       </label>
 
       <button type="submit" class="btn-login">MASUK</button>
@@ -173,12 +242,16 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyQM6PKXwB_AnzKwrn8auqjdWmAsh8Z_PyW_ZL48yrx2i3bx3dcdiAMs1D8dKkZL4V2/exec";
 
-    // Hapus sisa password lama yang sempat tersimpan di localStorage
-    localStorage.removeItem("kkgs_saved_pass");
-
     (function loadSavedLogin() {
       const savedNik = localStorage.getItem("kkgs_saved_nik");
+      const savedPass = localStorage.getItem("kkgs_saved_pass");
+      const rememberEl = document.getElementById("rememberMe");
+
       if (savedNik) document.getElementById("nik").value = savedNik;
+      if (savedPass) document.getElementById("password").value = savedPass;
+      if (rememberEl && !savedNik && !savedPass && localStorage.getItem("kkgs_remember_disabled") === "1") {
+        rememberEl.checked = false;
+      }
 
       try {
         const history = JSON.parse(localStorage.getItem("kkgs_history_nik") || "[]");
@@ -187,12 +260,16 @@
       } catch (e) {}
     })();
 
-    function simpanKredensial(nik) {
+    function simpanKredensial(nik, pass) {
       const isRemember = document.getElementById("rememberMe").checked;
       if (isRemember) {
         localStorage.setItem("kkgs_saved_nik", nik);
+        localStorage.setItem("kkgs_saved_pass", pass);
+        localStorage.removeItem("kkgs_remember_disabled");
       } else {
         localStorage.removeItem("kkgs_saved_nik");
+        localStorage.removeItem("kkgs_saved_pass");
+        localStorage.setItem("kkgs_remember_disabled", "1");
       }
 
       try {
@@ -232,7 +309,7 @@
         const result = await res.json();
 
         if (result.status === "sukses") {
-          simpanKredensial(nik);
+          simpanKredensial(nik, pass);
           localStorage.setItem("kkgs_user", JSON.stringify(result.data));
           window.location.replace("home.html");
         } else {
@@ -246,10 +323,42 @@
       }
     }
 
-    // Registrasi Service Worker & Tombol Install PWA
+    // Registrasi Service Worker & Notifikasi/Tombol Install PWA
     let deferredPrompt = null;
     const btnInstall = document.getElementById("btnInstallPWA");
+    const btnBannerInstall = document.getElementById("btnBannerInstall");
+    const btnBannerClose = document.getElementById("btnBannerClose");
+    const installBanner = document.getElementById("installBanner");
+    const installBannerDesc = document.getElementById("installBannerDesc");
     const iosHint = document.getElementById("iosInstallHint");
+
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    const bannerDismissed = sessionStorage.getItem("kkgs_install_banner_dismissed") === "1";
+
+    function showInstallBanner(canDirectInstall) {
+      if (isStandalone || bannerDismissed || !installBanner) return;
+      if (canDirectInstall) {
+        installBannerDesc.textContent = "Belum ter-install. Klik Install untuk membuat ikon di HP.";
+        if (btnBannerInstall) btnBannerInstall.style.display = "inline-block";
+      } else if (isIos) {
+        installBannerDesc.textContent = "Ketuk Share (kotak panah) lalu pilih Add to Home Screen.";
+        if (btnBannerInstall) btnBannerInstall.style.display = "none";
+      } else {
+        installBannerDesc.textContent = "Buka menu browser (⋮) lalu pilih Install app / Tambah ke layar utama.";
+        if (btnBannerInstall) btnBannerInstall.style.display = "none";
+      }
+      installBanner.classList.add("show");
+    }
+
+    async function triggerInstallPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      if (btnInstall) btnInstall.style.display = "none";
+      if (installBanner) installBanner.classList.remove("show");
+    }
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
@@ -260,24 +369,33 @@
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      if (btnInstall) btnInstall.style.display = "block";
+      if (!isStandalone && btnInstall) btnInstall.style.display = "block";
+      showInstallBanner(true);
     });
 
-    btnInstall?.addEventListener("click", async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      btnInstall.style.display = "none";
+    // Fallback notif otomatis jika browser belum menembakkan beforeinstallprompt
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        if (!deferredPrompt && !isStandalone) {
+          showInstallBanner(false);
+        }
+      }, 1800);
+    });
+
+    btnInstall?.addEventListener("click", triggerInstallPWA);
+    btnBannerInstall?.addEventListener("click", triggerInstallPWA);
+
+    btnBannerClose?.addEventListener("click", () => {
+      sessionStorage.setItem("kkgs_install_banner_dismissed", "1");
+      installBanner?.classList.remove("show");
     });
 
     window.addEventListener("appinstalled", () => {
       deferredPrompt = null;
       if (btnInstall) btnInstall.style.display = "none";
+      installBanner?.classList.remove("show");
     });
 
-    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
     if (isIos && !isStandalone && iosHint) {
       iosHint.style.display = "block";
     }
