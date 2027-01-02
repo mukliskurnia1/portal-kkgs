@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0d47a1">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/logo_kkgs_512.png">
   <title>Login KKGS</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
@@ -88,6 +91,29 @@
       background: #08306b;
       transform: scale(0.98);
     }
+    .btn-install {
+      width: 100%;
+      padding: 11px;
+      margin-top: 12px;
+      background: #eff6ff;
+      color: #0d47a1;
+      border: 1.5px solid #0d47a1;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ios-hint {
+      display: none;
+      margin-top: 12px;
+      font-size: 12px;
+      color: #4b5563;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px;
+      line-height: 1.45;
+    }
     .error-msg {
       color: #dc2626;
       font-size: 12px;
@@ -128,24 +154,31 @@
 
       <label class="remember-row" for="rememberMe">
         <input type="checkbox" id="rememberMe" checked>
-        <span>Ingat NIK &amp; Password di HP ini</span>
+        <span>Ingat NIK di HP ini</span>
       </label>
 
       <button type="submit" class="btn-login">MASUK</button>
     </form>
 
+    <button type="button" id="btnInstallPWA" class="btn-install" style="display: none;">
+      Install Aplikasi KKGS
+    </button>
+    <div id="iosInstallHint" class="ios-hint">
+      Di iPhone/Safari: ketuk tombol <strong>Bagikan (Share)</strong> lalu pilih <strong>Tambah ke Layar Utama</strong>.
+    </div>
+
     <div class="error-msg" id="errorMsg"></div>
   </div>
 
-<script>
+  <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyQM6PKXwB_AnzKwrn8auqjdWmAsh8Z_PyW_ZL48yrx2i3bx3dcdiAMs1D8dKkZL4V2/exec";
 
-    // Muat otomatis NIK, Password & History saat halaman login dibuka
+    // Hapus sisa password lama yang sempat tersimpan di localStorage
+    localStorage.removeItem("kkgs_saved_pass");
+
     (function loadSavedLogin() {
       const savedNik = localStorage.getItem("kkgs_saved_nik");
-      const savedPass = localStorage.getItem("kkgs_saved_pass");
       if (savedNik) document.getElementById("nik").value = savedNik;
-      if (savedPass) document.getElementById("password").value = savedPass;
 
       try {
         const history = JSON.parse(localStorage.getItem("kkgs_history_nik") || "[]");
@@ -154,14 +187,12 @@
       } catch (e) {}
     })();
 
-    function simpanKredensial(nik, pass) {
+    function simpanKredensial(nik) {
       const isRemember = document.getElementById("rememberMe").checked;
       if (isRemember) {
         localStorage.setItem("kkgs_saved_nik", nik);
-        localStorage.setItem("kkgs_saved_pass", pass);
       } else {
         localStorage.removeItem("kkgs_saved_nik");
-        localStorage.removeItem("kkgs_saved_pass");
       }
 
       try {
@@ -190,6 +221,7 @@
       try {
         const res = await fetch(API_URL, {
           method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "login",
             nik: nik,
@@ -200,7 +232,7 @@
         const result = await res.json();
 
         if (result.status === "sukses") {
-          simpanKredensial(nik, pass);
+          simpanKredensial(nik);
           localStorage.setItem("kkgs_user", JSON.stringify(result.data));
           window.location.replace("home.html");
         } else {
@@ -212,6 +244,42 @@
         btn.disabled = false;
         btn.textContent = "MASUK";
       }
+    }
+
+    // Registrasi Service Worker & Tombol Install PWA
+    let deferredPrompt = null;
+    const btnInstall = document.getElementById("btnInstallPWA");
+    const iosHint = document.getElementById("iosInstallHint");
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (btnInstall) btnInstall.style.display = "block";
+    });
+
+    btnInstall?.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      btnInstall.style.display = "none";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      if (btnInstall) btnInstall.style.display = "none";
+    });
+
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    if (isIos && !isStandalone && iosHint) {
+      iosHint.style.display = "block";
     }
   </script>
 
